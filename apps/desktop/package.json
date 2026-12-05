@@ -3,6 +3,7 @@
   "productName": "InTheLoop",
   "version": "0.1.7",
   "description": "Local-first desktop app for tasks, day log, focus blocks, and shutdown ritual.",
+  "homepage": "https://github.com/CamelDev/in-the-loop",
   "author": "InTheLoop",
   "private": true,
   "type": "module",
@@ -11,8 +12,8 @@
     "predev": "bunx install-electron",
     "dev": "bunx electron-vite dev",
     "build": "bunx electron-vite build",
-    "dist": "bunx electron-vite build && bunx electron-builder --config electron-builder.yml",
-    "dist:dir": "bunx electron-vite build && bunx electron-builder --dir --config electron-builder.yml"
+    "dist": "bunx electron-vite build && bunx electron-builder --config electron-builder.yml --publish never",
+    "dist:dir": "bunx electron-vite build && bunx electron-builder --dir --config electron-builder.yml --publish never"
   },
   "dependencies": {
     "@fontsource/inter": "^5.3.0",

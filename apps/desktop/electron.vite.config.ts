@@ -20,9 +20,15 @@ function devCspPlugin() {
 
 export default defineConfig({
   main: {
+    define: {
+      "import.meta.main": "false",
+    },
     plugins: [externalizeDepsPlugin({ exclude: ["@intheloop/core"] })],
   },
   preload: {
+    define: {
+      "import.meta.main": "false",
+    },
     plugins: [externalizeDepsPlugin({ exclude: ["@intheloop/core"] })],
     build: {
       rollupOptions: {
