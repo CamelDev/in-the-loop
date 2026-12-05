@@ -1,0 +1,38 @@
+{
+  "name": "intheloop",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "trustedDependencies": [
+    "electron"
+  ],
+  "scripts": {
+    "dev": "bun --filter @intheloop/desktop dev",
+    "test": "bun test packages/core/test apps/desktop/test",
+    "test:e2e": "bunx playwright test",
+    "test:smoke": "bunx playwright test e2e/smoke.e2e.ts",
+    "lint": "bunx eslint packages apps scripts",
+    "typecheck": "bunx tsc -p packages/core/tsconfig.json --noEmit && bunx tsc -p apps/desktop/tsconfig.node.json --noEmit && bunx tsc -p apps/desktop/tsconfig.web.json --noEmit",
+    "build": "bun --filter @intheloop/desktop build",
+    "dist": "bun --filter @intheloop/desktop dist",
+    "sync-skill": "bun scripts/sync-skill.ts"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.65.2",
+    "@testing-library/react": "^16.3.3",
+    "@types/node": "^26.6.11",
+    "@typescript/native": "npm:typescript@^7.0.2",
+    "eslint": "^10.16.0",
+    "fast-check": "^4.11.0",
+    "happy-dom": "^21.0.4",
+    "prettier": "^3.10.1",
+    "typescript": "npm:@typescript/typescript6@^6.0.2",
+    "typescript-eslint": "^8.74.0",
+    "@types/bun": "latest"
+  }
+}

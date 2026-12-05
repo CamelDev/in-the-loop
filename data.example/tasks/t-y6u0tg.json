@@ -1,0 +1,16 @@
+{
+  "createdAt": "2026-11-10T09:00:00Z",
+  "due": "2026-11-27",
+  "id": "t-y6u0tg",
+  "initiative": "q1-planning",
+  "people": [
+    "anna-k"
+  ],
+  "priority": "high",
+  "project": "q1",
+  "rank": "t",
+  "risk": false,
+  "status": "in_progress",
+  "subtasks": [],
+  "title": "Draft Q1 roadmap"
+}

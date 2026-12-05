@@ -1,0 +1,19 @@
+{
+  "createdAt": "2026-11-01T12:00:00Z",
+  "frequency": "weekly",
+  "id": "r-k2b8ys",
+  "interval": 2,
+  "lastGeneratedFor": "2026-11-15",
+  "paused": true,
+  "startDate": "2026-11-01",
+  "task": {
+    "people": [],
+    "priority": "later",
+    "project": "personal",
+    "risk": false,
+    "title": "Back up photos"
+  },
+  "weekdays": [
+    "sun"
+  ]
+}

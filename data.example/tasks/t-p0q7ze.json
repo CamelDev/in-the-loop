@@ -1,0 +1,14 @@
+{
+  "createdAt": "2026-11-16T10:12:00Z",
+  "due": "2026-11-22",
+  "id": "t-p0q7ze",
+  "initiative": "website-relaunch",
+  "people": [],
+  "priority": "high",
+  "project": "website",
+  "rank": "n",
+  "risk": false,
+  "status": "todo",
+  "subtasks": [],
+  "title": "Update pricing table"
+}

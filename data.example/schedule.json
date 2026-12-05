@@ -1,0 +1,64 @@
+{
+  "blocks": [
+    {
+      "end": "11:30",
+      "name": "Deep work",
+      "notify": true,
+      "start": "09:00",
+      "type": "deep_work"
+    },
+    {
+      "end": "12:00",
+      "name": "Inbox and messages",
+      "notify": true,
+      "start": "11:30",
+      "type": "communication"
+    },
+    {
+      "end": "12:45",
+      "name": "Lunch",
+      "notify": true,
+      "start": "12:00",
+      "type": "break"
+    },
+    {
+      "end": "15:30",
+      "name": "Deep work",
+      "notify": true,
+      "start": "12:45",
+      "type": "deep_work"
+    },
+    {
+      "end": "16:30",
+      "name": "1:1s and unblocking",
+      "notify": true,
+      "start": "15:30",
+      "type": "communication"
+    },
+    {
+      "end": "17:00",
+      "name": "Shutdown ritual",
+      "notify": true,
+      "start": "16:45",
+      "type": "shutdown"
+    }
+  ],
+  "focusTimer": {
+    "focusMinutes": 25,
+    "longBreakAfter": 4,
+    "longBreakMinutes": 15,
+    "shortBreakMinutes": 5
+  },
+  "notifications": {
+    "enabled": true,
+    "openShutdownRitual": true,
+    "sound": true
+  },
+  "workdays": [
+    "mon",
+    "tue",
+    "wed",
+    "thu",
+    "fri"
+  ]
+}

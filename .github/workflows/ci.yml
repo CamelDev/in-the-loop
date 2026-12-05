@@ -1,0 +1,54 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master, feature/version2]
+  pull_request:
+
+jobs:
+  verify:
+    name: Verify (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest, ubuntu-latest]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: oven-sh/setup-bun@v2
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Verify skill scripts are synced
+        run: bun run sync-skill && git diff --exit-code skills/intheloop-data/scripts
+
+      - name: Lint
+        run: bun run lint
+
+      - name: Typecheck
+        run: bun run typecheck
+
+      - name: Run unit and integration tests
+        run: bun test
+
+      - name: Validate data.example
+        run: bun skills/intheloop-data/scripts/validate.ts data.example
+
+      - name: Build desktop app
+        run: bun run build
+
+      - name: Run Playwright E2E tests
+        if: runner.os != 'Linux'
+        run: bun run test:e2e
+
+      - name: Run Playwright E2E tests (Linux)
+        if: runner.os == 'Linux'
+        run: xvfb-run --auto-servernum bun run test:e2e

@@ -1,0 +1,21 @@
+{
+  "createdAt": "2026-11-01T12:00:00Z",
+  "frequency": "weekly",
+  "id": "r-s7d3nq",
+  "interval": 1,
+  "lastGeneratedFor": "2026-11-23",
+  "paused": false,
+  "startDate": "2026-11-02",
+  "task": {
+    "initiative": "q1-planning",
+    "people": [],
+    "priority": "later",
+    "project": "q1",
+    "risk": false,
+    "title": "Prep standup notes"
+  },
+  "weekdays": [
+    "mon",
+    "thu"
+  ]
+}

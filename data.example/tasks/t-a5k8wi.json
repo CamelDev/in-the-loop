@@ -1,0 +1,19 @@
+{
+  "createdAt": "2026-11-10T09:00:00Z",
+  "dependsOn": [
+    "t-f3g8sj"
+  ],
+  "due": "2026-12-01",
+  "id": "t-a5k8wi",
+  "initiative": "website-relaunch",
+  "people": [
+    "sam"
+  ],
+  "priority": "normal",
+  "project": "website",
+  "rank": "zy",
+  "risk": false,
+  "status": "todo",
+  "subtasks": [],
+  "title": "Set up analytics events"
+}

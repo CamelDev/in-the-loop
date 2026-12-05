@@ -1,0 +1,16 @@
+{
+  "createdAt": "2026-11-10T09:00:00Z",
+  "due": "2026-11-24",
+  "id": "t-b4x6qa",
+  "initiative": "harbour-cafe",
+  "people": [
+    "anna-m"
+  ],
+  "priority": "normal",
+  "project": "clients",
+  "rank": "y",
+  "risk": false,
+  "status": "todo",
+  "subtasks": [],
+  "title": "Send revised quote to Harbour CafĂ©"
+}

@@ -1,0 +1,29 @@
+{
+  "createdAt": "2026-11-10T09:00:00Z",
+  "due": "2026-11-24",
+  "id": "t-r5n1vd",
+  "initiative": "website-relaunch",
+  "people": [
+    "maya"
+  ],
+  "priority": "normal",
+  "project": "website",
+  "rank": "w",
+  "risk": false,
+  "status": "todo",
+  "subtasks": [
+    {
+      "done": true,
+      "title": "Read hero and features"
+    },
+    {
+      "done": false,
+      "title": "Check pricing section"
+    },
+    {
+      "done": false,
+      "title": "Send notes to Maya"
+    }
+  ],
+  "title": "Review landing page copy"
+}

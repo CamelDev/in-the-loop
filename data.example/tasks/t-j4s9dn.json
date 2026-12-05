@@ -1,0 +1,15 @@
+{
+  "createdAt": "2026-11-10T09:00:00Z",
+  "id": "t-j4s9dn",
+  "initiative": "q1-planning",
+  "people": [
+    "anna-k"
+  ],
+  "priority": "later",
+  "project": "q1",
+  "rank": "zzt",
+  "risk": false,
+  "status": "todo",
+  "subtasks": [],
+  "title": "Collect Q1 budget numbers"
+}

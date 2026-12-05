@@ -1,0 +1,20 @@
+{
+  "date": "2026-11-23",
+  "focus": {
+    "completed": 5
+  },
+  "shutdown": {
+    "checklist": {
+      "breadcrumbs": true,
+      "dayLog": true,
+      "reviewRisks": true
+    },
+    "completedAt": "2026-11-23T17:02:00Z",
+    "promptedAt": "2026-11-23T16:45:00Z",
+    "reviewed": [
+      "t-q2l5yx"
+    ],
+    "step": 3
+  },
+  "updatedAt": "2026-11-23T17:03:00Z"
+}

@@ -1,0 +1,17 @@
+{
+  "createdAt": "2026-11-10T09:00:00Z",
+  "due": "2026-11-27",
+  "id": "t-m1z4ro",
+  "initiative": "website-relaunch",
+  "people": [
+    "priya"
+  ],
+  "priority": "normal",
+  "project": "website",
+  "rank": "zn",
+  "risk": false,
+  "status": "todo",
+  "subtasks": [],
+  "title": "Logo files for footer",
+  "waitingOn": "priya"
+}

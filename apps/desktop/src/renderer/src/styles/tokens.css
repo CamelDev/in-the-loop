@@ -1,0 +1,396 @@
+:root {
+  color-scheme: light;
+
+  --bg-ground: #F6F6F3;
+  --bg-surface: #FFFFFF;
+  --bg-subtle: #FAFAF7;
+  --bg-muted: #EFEFEA;
+  --bg-board-col: #EEEEE8;
+  --bg-hover-translucent: rgba(255, 255, 255, 0.65);
+
+  --border: #E3E3DD;
+  --border-input: #D4D4CC;
+  --border-dashed: #C9C9C0;
+  --border-strong: #C9C9C0;
+
+  --ink: #1C1E21;
+  --ink-secondary: #33363B;
+  --ink-muted: #5F6368;
+
+  --accent: #2457D6;
+  --accent-tint: #E8EEFC;
+  --accent-ink: #1B3FA0;
+
+  --btn-pri-bg: #2457D6;
+  --btn-pri-hover: #1B3FA0;
+  --btn-pri-ink: #FFFFFF;
+
+  --status-todo-bg: #5F6368;
+  --status-todo-ink: #FFFFFF;
+  --status-progress-bg: #2457D6;
+  --status-progress-ink: #FFFFFF;
+  --status-done-bg: #1F7A4C;
+  --status-done-ink: #FFFFFF;
+
+  --chip-active-bg: #1C1E21;
+  --chip-active-ink: #FFFFFF;
+
+  --danger: #B42318;
+  --danger-tint: #FDECEA;
+  --danger-border: #F3B9B2;
+  --danger-ink: #5C140C;
+
+  --risk-bg: #FFF1E0;
+  --risk-border: #F5B971;
+  --risk-ink: #C2410C;
+
+  --priority-high: #C42318;
+  --priority-normal: #2457D6;
+  --priority-later: #5F6368;
+  --dep-icon: #CA8A04;
+
+  --sticky-yellow: #FFF1B8;
+  --sticky-yellow-border: #EDD97A;
+  --sticky-yellow-ink: #3D3000;
+  --sticky-blue: #D6E4FF;
+  --sticky-blue-border: #AFC8F7;
+  --sticky-blue-ink: #10286B;
+  --sticky-green: #D5F0DF;
+  --sticky-green-border: #A9DBBC;
+  --sticky-green-ink: #0F3D22;
+  --sticky-pink: #FFD9E2;
+  --sticky-pink-border: #F3B9C8;
+  --sticky-pink-ink: #6B122B;
+  --blocker-tint: #FDECEA;
+  --sticky-pill-bg: #FFFFFF;
+  --sticky-pill-border: rgba(28, 30, 33, 0.08);
+
+  --breadcrumbs-bg: #FFFBEA;
+  --breadcrumbs-border: #EDD97A;
+
+  --warn-bg: #FFF7E0;
+  --warn-border: #EDD97A;
+  --warn-ink: #5C4500;
+
+  --block-deep-bg: #E8EEFC;
+  --block-deep-ink: #1B3FA0;
+  --block-comm-bg: #DDF3E4;
+  --block-comm-ink: #14532D;
+  --block-break-bg: #FDEBD3;
+  --block-break-ink: #7A3E00;
+  --block-shut-bg: #EBDDFB;
+  --block-shut-ink: #4C1D95;
+  --block-shut-solid: #7A5AC8;
+  --block-shut-hover: #F3EEFB;
+  --block-shut-border: #E3DAF5;
+  --block-custom-bg: #EFEFEA;
+  --block-custom-ink: #33363B;
+
+  --chip-blue-bg: #E8EEFC;
+  --chip-blue-ink: #1B3FA0;
+  --chip-orange-bg: #FDEBD3;
+  --chip-orange-ink: #7A3E00;
+  --chip-green-bg: #DDF3E4;
+  --chip-green-ink: #14532D;
+  --chip-purple-bg: #EBDDFB;
+  --chip-purple-ink: #4C1D95;
+  --chip-teal-bg: #E0F2F1;
+  --chip-teal-ink: #134E4A;
+  --chip-pink-bg: #FFD9E2;
+  --chip-pink-ink: #7F1D1D;
+  --chip-gray-bg: #EFEFEA;
+  --chip-gray-ink: #33363B;
+
+  --av-0-bg: #DCE7FF;
+  --av-0-ink: #1E3A8A;
+  --av-1-bg: #FFE4CC;
+  --av-1-ink: #7A3E00;
+  --av-2-bg: #DDF3E4;
+  --av-2-ink: #14532D;
+  --av-3-bg: #EBDDFB;
+  --av-3-ink: #4C1D95;
+  --av-4-bg: #FDE2E1;
+  --av-4-ink: #7F1D1D;
+  --av-5-bg: #E0F2F1;
+  --av-5-ink: #134E4A;
+
+  --proj-blue: #2457D6;
+  --proj-orange: #D9822B;
+  --proj-green: #2F8F5B;
+  --proj-purple: #7A5AC8;
+  --proj-teal: #0F766E;
+  --proj-pink: #BE185D;
+  --proj-gray: #5F6368;
+
+  --backdrop-bg: rgba(28, 30, 33, 0.45);
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.08);
+  --shadow-md: 0 8px 24px rgba(28, 30, 33, 0.12);
+  --shadow-lg: 0 16px 40px rgba(28, 30, 33, 0.2);
+  --shadow-xl: 0 20px 60px rgba(0, 0, 0, 0.25);
+
+  --font-sans: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
+}
+
+:root[data-theme="night"] {
+  color-scheme: dark;
+
+  --bg-ground: #131519;
+  --bg-surface: #1B1E24;
+  --bg-subtle: #171A20;
+  --bg-muted: #242830;
+  --bg-board-col: #181B21;
+  --bg-hover-translucent: rgba(255, 255, 255, 0.06);
+
+  --border: #2C313A;
+  --border-input: #3B4250;
+  --border-dashed: #454D5C;
+  --border-strong: #454D5C;
+
+  --ink: #F0F2F5;
+  --ink-secondary: #CDD3DC;
+  --ink-muted: #98A1B0;
+
+  --accent: #6E9EFF;
+  --accent-tint: #1E2C4D;
+  --accent-ink: #A3C1FF;
+
+  --btn-pri-bg: #2F62DB;
+  --btn-pri-hover: #2552BF;
+  --btn-pri-ink: #FFFFFF;
+
+  --status-todo-bg: #4B5260;
+  --status-todo-ink: #FFFFFF;
+  --status-progress-bg: #2F62DB;
+  --status-progress-ink: #FFFFFF;
+  --status-done-bg: #237A4B;
+  --status-done-ink: #FFFFFF;
+
+  --chip-active-bg: #ECEEF2;
+  --chip-active-ink: #131519;
+
+  --danger: #F87171;
+  --danger-tint: #36191B;
+  --danger-border: #7F2D2D;
+  --danger-ink: #FECACA;
+
+  --risk-bg: #3A220F;
+  --risk-border: #8A4A18;
+  --risk-ink: #FB923C;
+
+  --priority-high: #F87171;
+  --priority-normal: #60A5FA;
+  --priority-later: #98A1B0;
+  --dep-icon: #FACC15;
+
+  --sticky-yellow: #332B14;
+  --sticky-yellow-border: #6E5B24;
+  --sticky-yellow-ink: #FDEAA8;
+  --sticky-blue: #1A2742;
+  --sticky-blue-border: #35528A;
+  --sticky-blue-ink: #C8DCFF;
+  --sticky-green: #162E22;
+  --sticky-green-border: #2D6347;
+  --sticky-green-ink: #BBEAD0;
+  --sticky-pink: #381B27;
+  --sticky-pink-border: #75354E;
+  --sticky-pink-ink: #FCCBD8;
+  --blocker-tint: #36191B;
+  --sticky-pill-bg: rgba(19, 21, 25, 0.72);
+  --sticky-pill-border: rgba(255, 255, 255, 0.14);
+
+  --breadcrumbs-bg: #2D2614;
+  --breadcrumbs-border: #6B5720;
+
+  --warn-bg: #2E2511;
+  --warn-border: #6B5720;
+  --warn-ink: #FDE68A;
+
+  --block-deep-bg: #1E2C4D;
+  --block-deep-ink: #A3C1FF;
+  --block-comm-bg: #163024;
+  --block-comm-ink: #9CE0B9;
+  --block-break-bg: #382615;
+  --block-break-ink: #FCD09B;
+  --block-shut-bg: #2D2047;
+  --block-shut-ink: #D8C2FF;
+  --block-shut-solid: #7A5AC8;
+  --block-shut-hover: #362756;
+  --block-shut-border: #4D397A;
+  --block-custom-bg: #262A33;
+  --block-custom-ink: #D4D9E2;
+
+  --chip-blue-bg: #1E2C4D;
+  --chip-blue-ink: #A3C1FF;
+  --chip-orange-bg: #382615;
+  --chip-orange-ink: #FCD09B;
+  --chip-green-bg: #163024;
+  --chip-green-ink: #9CE0B9;
+  --chip-purple-bg: #2D2047;
+  --chip-purple-ink: #D8C2FF;
+  --chip-teal-bg: #143330;
+  --chip-teal-ink: #8EE5DC;
+  --chip-pink-bg: #3D1A28;
+  --chip-pink-ink: #FBC2D4;
+  --chip-gray-bg: #262A33;
+  --chip-gray-ink: #D4D9E2;
+
+  --av-0-bg: #1E2C4D;
+  --av-0-ink: #A3C1FF;
+  --av-1-bg: #382615;
+  --av-1-ink: #FCD09B;
+  --av-2-bg: #163024;
+  --av-2-ink: #9CE0B9;
+  --av-3-bg: #2D2047;
+  --av-3-ink: #D8C2FF;
+  --av-4-bg: #36191B;
+  --av-4-ink: #FECACA;
+  --av-5-bg: #143330;
+  --av-5-ink: #8EE5DC;
+
+  --proj-blue: #6090FF;
+  --proj-orange: #F09D46;
+  --proj-green: #4ADE80;
+  --proj-purple: #B08BFF;
+  --proj-teal: #2DD4BF;
+  --proj-pink: #F472B6;
+  --proj-gray: #98A1B0;
+
+  --backdrop-bg: rgba(0, 0, 0, 0.65);
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.45);
+  --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.55);
+  --shadow-xl: 0 20px 60px rgba(0, 0, 0, 0.65);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="day"]) {
+    color-scheme: dark;
+
+    --bg-ground: #131519;
+    --bg-surface: #1B1E24;
+    --bg-subtle: #171A20;
+    --bg-muted: #242830;
+    --bg-board-col: #181B21;
+    --bg-hover-translucent: rgba(255, 255, 255, 0.06);
+
+    --border: #2C313A;
+    --border-input: #3B4250;
+    --border-dashed: #454D5C;
+    --border-strong: #454D5C;
+
+    --ink: #F0F2F5;
+    --ink-secondary: #CDD3DC;
+    --ink-muted: #98A1B0;
+
+    --accent: #6E9EFF;
+    --accent-tint: #1E2C4D;
+    --accent-ink: #A3C1FF;
+
+    --btn-pri-bg: #2F62DB;
+    --btn-pri-hover: #2552BF;
+    --btn-pri-ink: #FFFFFF;
+
+    --status-todo-bg: #4B5260;
+    --status-todo-ink: #FFFFFF;
+    --status-progress-bg: #2F62DB;
+    --status-progress-ink: #FFFFFF;
+    --status-done-bg: #237A4B;
+    --status-done-ink: #FFFFFF;
+
+    --chip-active-bg: #ECEEF2;
+    --chip-active-ink: #131519;
+
+    --danger: #F87171;
+    --danger-tint: #36191B;
+    --danger-border: #7F2D2D;
+    --danger-ink: #FECACA;
+
+    --risk-bg: #3A220F;
+    --risk-border: #8A4A18;
+    --risk-ink: #FB923C;
+
+    --priority-high: #F87171;
+    --priority-normal: #60A5FA;
+    --priority-later: #98A1B0;
+
+    --sticky-yellow: #332B14;
+    --sticky-yellow-border: #6E5B24;
+    --sticky-yellow-ink: #FDEAA8;
+    --sticky-blue: #1A2742;
+    --sticky-blue-border: #35528A;
+    --sticky-blue-ink: #C8DCFF;
+    --sticky-green: #162E22;
+    --sticky-green-border: #2D6347;
+    --sticky-green-ink: #BBEAD0;
+    --sticky-pink: #381B27;
+    --sticky-pink-border: #75354E;
+    --sticky-pink-ink: #FCCBD8;
+    --blocker-tint: #36191B;
+    --sticky-pill-bg: rgba(19, 21, 25, 0.72);
+    --sticky-pill-border: rgba(255, 255, 255, 0.14);
+
+    --breadcrumbs-bg: #2D2614;
+    --breadcrumbs-border: #6B5720;
+
+    --warn-bg: #2E2511;
+    --warn-border: #6B5720;
+    --warn-ink: #FDE68A;
+
+    --block-deep-bg: #1E2C4D;
+    --block-deep-ink: #A3C1FF;
+    --block-comm-bg: #163024;
+    --block-comm-ink: #9CE0B9;
+    --block-break-bg: #382615;
+    --block-break-ink: #FCD09B;
+    --block-shut-bg: #2D2047;
+    --block-shut-ink: #D8C2FF;
+    --block-shut-solid: #7A5AC8;
+    --block-shut-hover: #362756;
+    --block-shut-border: #4D397A;
+    --block-custom-bg: #262A33;
+    --block-custom-ink: #D4D9E2;
+
+    --chip-blue-bg: #1E2C4D;
+    --chip-blue-ink: #A3C1FF;
+    --chip-orange-bg: #382615;
+    --chip-orange-ink: #FCD09B;
+    --chip-green-bg: #163024;
+    --chip-green-ink: #9CE0B9;
+    --chip-purple-bg: #2D2047;
+    --chip-purple-ink: #D8C2FF;
+    --chip-teal-bg: #143330;
+    --chip-teal-ink: #8EE5DC;
+    --chip-pink-bg: #3D1A28;
+    --chip-pink-ink: #FBC2D4;
+    --chip-gray-bg: #262A33;
+    --chip-gray-ink: #D4D9E2;
+
+    --av-0-bg: #1E2C4D;
+    --av-0-ink: #A3C1FF;
+    --av-1-bg: #382615;
+    --av-1-ink: #FCD09B;
+    --av-2-bg: #163024;
+    --av-2-ink: #9CE0B9;
+    --av-3-bg: #2D2047;
+    --av-3-ink: #D8C2FF;
+    --av-4-bg: #36191B;
+    --av-4-ink: #FECACA;
+    --av-5-bg: #143330;
+    --av-5-ink: #8EE5DC;
+
+    --proj-blue: #6090FF;
+    --proj-orange: #F09D46;
+    --proj-green: #4ADE80;
+    --proj-purple: #B08BFF;
+    --proj-teal: #2DD4BF;
+    --proj-pink: #F472B6;
+    --proj-gray: #98A1B0;
+
+    --backdrop-bg: rgba(0, 0, 0, 0.65);
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+    --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.45);
+    --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.55);
+    --shadow-xl: 0 20px 60px rgba(0, 0, 0, 0.65);
+  }
+}

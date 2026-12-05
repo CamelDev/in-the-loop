@@ -1,0 +1,16 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "types": ["node"]
+  },
+  "include": [
+    "electron.vite.config.ts",
+    "src/main/**/*",
+    "src/preload/**/*",
+    "test/**/*"
+  ],
+  "exclude": [
+    "test/**/*.tsx",
+    "test/happy-dom-setup.ts"
+  ]
+}

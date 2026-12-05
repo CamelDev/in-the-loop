@@ -1,0 +1,20 @@
+{
+  "createdAt": "2026-11-01T12:00:00Z",
+  "dayOfMonth": 1,
+  "frequency": "monthly",
+  "id": "r-m4i6vo",
+  "interval": 1,
+  "lastGeneratedFor": "2026-11-01",
+  "paused": false,
+  "startDate": "2026-11-01",
+  "task": {
+    "initiative": "harbour-cafe",
+    "people": [
+      "anna-k"
+    ],
+    "priority": "high",
+    "project": "clients",
+    "risk": false,
+    "title": "Send invoices"
+  }
+}

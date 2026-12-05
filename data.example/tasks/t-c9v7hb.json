@@ -1,0 +1,14 @@
+{
+  "createdAt": "2026-11-10T09:00:00Z",
+  "id": "t-c9v7hb",
+  "initiative": "harbour-cafe",
+  "people": [],
+  "priority": "normal",
+  "project": "clients",
+  "rank": "zt",
+  "risk": false,
+  "status": "todo",
+  "subtasks": [],
+  "title": "Signed contract from Harbour CafĂ©",
+  "waitingOn": "leo"
+}

@@ -1,0 +1,15 @@
+{
+  "createdAt": "2026-11-23T07:00:00Z",
+  "due": "2026-11-23",
+  "id": "t-w2e9lk",
+  "initiative": "q1-planning",
+  "people": [],
+  "priority": "later",
+  "project": "q1",
+  "rank": "z",
+  "recurringId": "r-s7d3nq",
+  "risk": false,
+  "status": "todo",
+  "subtasks": [],
+  "title": "Prep Monday standup notes"
+}

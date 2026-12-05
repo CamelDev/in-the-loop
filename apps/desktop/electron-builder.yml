@@ -1,0 +1,47 @@
+appId: com.intheloop.desktop
+productName: InTheLoop
+directories:
+  buildResources: build
+  output: ../../release
+files:
+  - out/**/*
+  - resources/**/*
+  - package.json
+asar: true
+asarUnpack:
+  - resources/icon.png
+forceCodeSigning: false
+win:
+  signAndEditExecutable: true
+  icon: build/icon.ico
+  target:
+    - target: nsis
+      arch:
+        - x64
+nsis:
+  oneClick: false
+  allowToChangeInstallationDirectory: true
+mac:
+  icon: build/icon.icns
+  target:
+    - target: dmg
+      arch:
+        - arm64
+        - x64
+    - target: zip
+      arch:
+        - arm64
+        - x64
+  identity: null
+  category: public.app-category.productivity
+linux:
+  executableName: intheloop
+  icon: build/icon.png
+  target:
+    - target: AppImage
+      arch:
+        - x64
+    - target: deb
+      arch:
+        - x64
+  category: Office

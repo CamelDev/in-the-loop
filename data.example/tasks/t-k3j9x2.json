@@ -1,0 +1,44 @@
+{
+  "createdAt": "2026-11-24T17:01:00Z",
+  "due": "2026-11-25",
+  "external": {
+    "key": "WEB-142",
+    "provider": "jira",
+    "url": "https://example.atlassian.net/browse/WEB-142"
+  },
+  "id": "t-k3j9x2",
+  "initiative": "website-relaunch",
+  "links": [
+    {
+      "label": "Checkout rounding spec",
+      "url": "https://example.atlassian.net/wiki/spaces/ENG/pages/1042"
+    }
+  ],
+  "people": [
+    "sam"
+  ],
+  "priority": "high",
+  "project": "website",
+  "rank": "n",
+  "risk": true,
+  "source": {
+    "date": "2026-11-24",
+    "kind": "day_log"
+  },
+  "status": "in_progress",
+  "subtasks": [
+    {
+      "done": true,
+      "title": "Write failing test"
+    },
+    {
+      "done": false,
+      "title": "Fix rounding"
+    },
+    {
+      "done": false,
+      "title": "Release hotfix"
+    }
+  ],
+  "title": "Fix rounding bug in applyCoupon"
+}

@@ -1,0 +1,9 @@
+{
+  "active": true,
+  "color": "blue",
+  "createdAt": "2026-10-01T09:00:00Z",
+  "description": "New site live before the January campaign.",
+  "due": "2027-01-15",
+  "name": "Website relaunch",
+  "slug": "website-relaunch"
+}

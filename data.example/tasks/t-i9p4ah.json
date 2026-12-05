@@ -1,0 +1,16 @@
+{
+  "completedAt": "2026-11-19T09:40:00Z",
+  "createdAt": "2026-11-19T07:00:00Z",
+  "due": "2026-11-19",
+  "id": "t-i9p4ah",
+  "initiative": "q1-planning",
+  "people": [],
+  "priority": "later",
+  "project": "q1",
+  "rank": "z",
+  "recurringId": "r-s7d3nq",
+  "risk": false,
+  "status": "done",
+  "subtasks": [],
+  "title": "Prep Thursday standup notes"
+}

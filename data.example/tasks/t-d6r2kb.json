@@ -1,0 +1,17 @@
+{
+  "archived": true,
+  "completedAt": "2026-11-20T10:00:00Z",
+  "createdAt": "2026-11-10T09:00:00Z",
+  "id": "t-d6r2kb",
+  "initiative": "website-relaunch",
+  "people": [
+    "priya"
+  ],
+  "priority": "normal",
+  "project": "website",
+  "rank": "w",
+  "risk": false,
+  "status": "done",
+  "subtasks": [],
+  "title": "Export logo files"
+}

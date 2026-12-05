@@ -1,0 +1,496 @@
+{
+  "about": "Expected repeat-engine results. Dates checked by hand against a calendar (2026-11-02 is a Monday). expectCreate: the due date of the task a run on `today` creates, or null. expectNext: what the Recurring screen shows as Next on `today` before that run.",
+  "cases": [
+    {
+      "expectCreate": "2026-11-25",
+      "expectNext": "2026-11-25",
+      "name": "daily, first run",
+      "rule": {
+        "createdAt": "2026-11-01T12:00:00Z",
+        "frequency": "daily",
+        "id": "r-test01",
+        "interval": 1,
+        "paused": false,
+        "startDate": "2026-11-20",
+        "task": {
+          "people": [],
+          "priority": "medium",
+          "project": "random",
+          "risk": false,
+          "title": "X"
+        }
+      },
+      "today": "2026-11-25"
+    },
+    {
+      "expectCreate": "2026-11-23",
+      "expectNext": "2026-11-26",
+      "name": "every 3 days",
+      "rule": {
+        "createdAt": "2026-11-01T12:00:00Z",
+        "frequency": "daily",
+        "id": "r-test01",
+        "interval": 3,
+        "paused": false,
+        "startDate": "2026-11-20",
+        "task": {
+          "people": [],
+          "priority": "medium",
+          "project": "random",
+          "risk": false,
+          "title": "X"
+        }
+      },
+      "today": "2026-11-25"
+    },
+    {
+      "expectCreate": "2026-11-23",
+      "expectNext": "2026-11-26",
+      "name": "weekly Mon and Thu",
+      "rule": {
+        "createdAt": "2026-11-01T12:00:00Z",
+        "frequency": "weekly",
+        "id": "r-test01",
+        "interval": 1,
+        "lastGeneratedFor": "2026-11-19",
+        "paused": false,
+        "startDate": "2026-11-02",
+        "task": {
+          "people": [],
+          "priority": "medium",
+          "project": "random",
+          "risk": false,
+          "title": "X"
+        },
+        "weekdays": [
+          "mon",
+          "thu"
+        ]
+      },
+      "today": "2026-11-25"
+    },
+    {
+      "expectCreate": "2026-11-23",
+      "expectNext": "2026-11-30",
+      "name": "missed weeks are skipped",
+      "rule": {
+        "createdAt": "2026-11-01T12:00:00Z",
+        "frequency": "weekly",
+        "id": "r-test01",
+        "interval": 1,
+        "lastGeneratedFor": "2026-11-02",
+        "paused": false,
+        "startDate": "2026-11-02",
+        "task": {
+          "people": [],
+          "priority": "medium",
+          "project": "random",
+          "risk": false,
+          "title": "X"
+        },
+        "weekdays": [
+          "mon"
+        ]
+      },
+      "today": "2026-11-25"
+    },
+    {
+      "expectCreate": "2026-11-15",
+      "expectNext": "2026-11-29",
+      "name": "every 2 weeks on Sunday",
+      "rule": {
+        "createdAt": "2026-11-01T12:00:00Z",
+        "frequency": "weekly",
+        "id": "r-test01",
+        "interval": 2,
+        "paused": false,
+        "startDate": "2026-11-01",
+        "task": {
+          "people": [],
+          "priority": "medium",
+          "project": "random",
+          "risk": false,
+          "title": "X"
+        },
+        "weekdays": [
+          "sun"
+        ]
+      },
+      "today": "2026-11-25"
+    },
+    {
+      "expectCreate": "2026-11-16",
+      "expectNext": "2026-11-18",
+      "name": "every 2 weeks Mon and Wed, starting on a Wednesday",
+      "rule": {
+        "createdAt": "2026-11-01T12:00:00Z",
+        "frequency": "weekly",
+        "id": "r-test01",
+        "interval": 2,
+        "paused": false,
+        "startDate": "2026-11-04",
+        "task": {
+          "people": [],
+          "priority": "medium",
+          "project": "random",
+          "risk": false,
+          "title": "X"
+        },
+        "weekdays": [
+          "mon",
+          "wed"
+        ]
+      },
+      "today": "2026-11-17"
+    },
+    {
+      "expectCreate": "2026-02-28",
+      "expectNext": "2026-02-28",
+      "name": "monthly on the 31st in February",
+      "rule": {
+        "createdAt": "2026-11-01T12:00:00Z",
+        "dayOfMonth": 31,
+        "frequency": "monthly",
+        "id": "r-test01",
+        "interval": 1,
+        "lastGeneratedFor": "2026-01-31",
+        "paused": false,
+        "startDate": "2026-01-31",
+        "task": {
+          "people": [],
+          "priority": "medium",
+          "project": "random",
+          "risk": false,
+          "title": "X"
+        }
+      },
+      "today": "2026-02-28"
+    },
+    {
+      "expectCreate": null,
+      "expectNext": "2026-02-28",
+      "name": "monthly on the 31st, day before February ends",
+      "rule": {
+        "createdAt": "2026-11-01T12:00:00Z",
+        "dayOfMonth": 31,
+        "frequency": "monthly",
+        "id": "r-test01",
+        "interval": 1,
+        "lastGeneratedFor": "2026-01-31",
+        "paused": false,
+        "startDate": "2026-01-31",
+        "task": {
+          "people": [],
+          "priority": "medium",
+          "project": "random",
+          "risk": false,
+          "title": "X"
+        }
+      },
+      "today": "2026-02-27"
+    },
+    {
+      "expectCreate": "2026-11-30",
+      "expectNext": "2026-11-30",
+      "name": "monthly on the 31st in a 30-day month",
+      "rule": {
+        "createdAt": "2026-11-01T12:00:00Z",
+        "dayOfMonth": 31,
+        "frequency": "monthly",
+        "id": "r-test01",
+        "interval": 1,
+        "lastGeneratedFor": "2026-10-31",
+        "paused": false,
+        "startDate": "2026-10-31",
+        "task": {
+          "people": [],
+          "priority": "medium",
+          "project": "random",
+          "risk": false,
+          "title": "X"
+        }
+      },
+      "today": "2026-11-30"
+    },
+    {
+      "expectCreate": "2026-03-31",
+      "expectNext": "2026-05-31",
+      "name": "every 2 months on the 31st",
+      "rule": {
+        "createdAt": "2026-11-01T12:00:00Z",
+        "dayOfMonth": 31,
+        "frequency": "monthly",
+        "id": "r-test01",
+        "interval": 2,
+        "lastGeneratedFor": "2026-01-31",
+        "paused": false,
+        "startDate": "2026-01-31",
+        "task": {
+          "people": [],
+          "priority": "medium",
+          "project": "random",
+          "risk": false,
+          "title": "X"
+        }
+      },
+      "today": "2026-04-15"
+    },
+    {
+      "expectCreate": "2028-02-29",
+      "expectNext": "2028-02-29",
+      "name": "monthly on the 29th in a leap year",
+      "rule": {
+        "createdAt": "2026-11-01T12:00:00Z",
+        "dayOfMonth": 29,
+        "frequency": "monthly",
+        "id": "r-test01",
+        "interval": 1,
+        "lastGeneratedFor": "2028-01-29",
+        "paused": false,
+        "startDate": "2028-01-29",
+        "task": {
+          "people": [],
+          "priority": "medium",
+          "project": "random",
+          "risk": false,
+          "title": "X"
+        }
+      },
+      "today": "2028-02-29"
+    },
+    {
+      "expectCreate": null,
+      "expectNext": null,
+      "name": "paused rule",
+      "rule": {
+        "createdAt": "2026-11-01T12:00:00Z",
+        "frequency": "weekly",
+        "id": "r-test01",
+        "interval": 1,
+        "paused": true,
+        "startDate": "2026-11-02",
+        "task": {
+          "people": [],
+          "priority": "medium",
+          "project": "random",
+          "risk": false,
+          "title": "X"
+        },
+        "weekdays": [
+          "mon"
+        ]
+      },
+      "today": "2026-11-25"
+    },
+    {
+      "expectCreate": null,
+      "expectNext": null,
+      "name": "ended rule",
+      "rule": {
+        "createdAt": "2026-11-01T12:00:00Z",
+        "endDate": "2026-11-10",
+        "frequency": "weekly",
+        "id": "r-test01",
+        "interval": 1,
+        "lastGeneratedFor": "2026-11-09",
+        "paused": false,
+        "startDate": "2026-11-02",
+        "task": {
+          "people": [],
+          "priority": "medium",
+          "project": "random",
+          "risk": false,
+          "title": "X"
+        },
+        "weekdays": [
+          "mon"
+        ]
+      },
+      "today": "2026-11-25"
+    },
+    {
+      "expectCreate": null,
+      "expectNext": "2026-12-03",
+      "name": "start date in the future",
+      "rule": {
+        "createdAt": "2026-11-01T12:00:00Z",
+        "frequency": "weekly",
+        "id": "r-test01",
+        "interval": 1,
+        "paused": false,
+        "startDate": "2026-12-01",
+        "task": {
+          "people": [],
+          "priority": "medium",
+          "project": "random",
+          "risk": false,
+          "title": "X"
+        },
+        "weekdays": [
+          "thu"
+        ]
+      },
+      "today": "2026-11-25"
+    },
+    {
+      "expectCreate": null,
+      "expectNext": "2026-11-26",
+      "name": "second run on the same day",
+      "rule": {
+        "createdAt": "2026-11-01T12:00:00Z",
+        "frequency": "daily",
+        "id": "r-test01",
+        "interval": 1,
+        "lastGeneratedFor": "2026-11-25",
+        "paused": false,
+        "startDate": "2026-11-20",
+        "task": {
+          "people": [],
+          "priority": "medium",
+          "project": "random",
+          "risk": false,
+          "title": "X"
+        }
+      },
+      "today": "2026-11-25"
+    }
+  ],
+  "describe": [
+    {
+      "rule": {
+        "createdAt": "2026-11-01T12:00:00Z",
+        "frequency": "weekly",
+        "id": "r-test01",
+        "interval": 1,
+        "paused": false,
+        "startDate": "2026-11-01",
+        "task": {
+          "people": [],
+          "priority": "medium",
+          "project": "random",
+          "risk": false,
+          "title": "X"
+        },
+        "weekdays": [
+          "thu",
+          "mon"
+        ]
+      },
+      "text": "Every week on Monday and Thursday"
+    },
+    {
+      "rule": {
+        "createdAt": "2026-11-01T12:00:00Z",
+        "frequency": "weekly",
+        "id": "r-test01",
+        "interval": 2,
+        "paused": false,
+        "startDate": "2026-11-01",
+        "task": {
+          "people": [],
+          "priority": "medium",
+          "project": "random",
+          "risk": false,
+          "title": "X"
+        },
+        "weekdays": [
+          "sun"
+        ]
+      },
+      "text": "Every 2 weeks on Sunday"
+    },
+    {
+      "rule": {
+        "createdAt": "2026-11-01T12:00:00Z",
+        "frequency": "daily",
+        "id": "r-test01",
+        "interval": 1,
+        "paused": false,
+        "startDate": "2026-11-01",
+        "task": {
+          "people": [],
+          "priority": "medium",
+          "project": "random",
+          "risk": false,
+          "title": "X"
+        }
+      },
+      "text": "Every day"
+    },
+    {
+      "rule": {
+        "createdAt": "2026-11-01T12:00:00Z",
+        "frequency": "daily",
+        "id": "r-test01",
+        "interval": 3,
+        "paused": false,
+        "startDate": "2026-11-01",
+        "task": {
+          "people": [],
+          "priority": "medium",
+          "project": "random",
+          "risk": false,
+          "title": "X"
+        }
+      },
+      "text": "Every 3 days"
+    },
+    {
+      "rule": {
+        "createdAt": "2026-11-01T12:00:00Z",
+        "dayOfMonth": 1,
+        "frequency": "monthly",
+        "id": "r-test01",
+        "interval": 1,
+        "paused": false,
+        "startDate": "2026-11-01",
+        "task": {
+          "people": [],
+          "priority": "medium",
+          "project": "random",
+          "risk": false,
+          "title": "X"
+        }
+      },
+      "text": "Every month on the 1st"
+    },
+    {
+      "rule": {
+        "createdAt": "2026-11-01T12:00:00Z",
+        "dayOfMonth": 31,
+        "frequency": "monthly",
+        "id": "r-test01",
+        "interval": 1,
+        "paused": false,
+        "startDate": "2026-11-01",
+        "task": {
+          "people": [],
+          "priority": "medium",
+          "project": "random",
+          "risk": false,
+          "title": "X"
+        }
+      },
+      "text": "Every month on the 31st (or the month's last day)"
+    },
+    {
+      "rule": {
+        "createdAt": "2026-11-01T12:00:00Z",
+        "dayOfMonth": 15,
+        "frequency": "monthly",
+        "id": "r-test01",
+        "interval": 3,
+        "paused": false,
+        "startDate": "2026-11-01",
+        "task": {
+          "people": [],
+          "priority": "medium",
+          "project": "random",
+          "risk": false,
+          "title": "X"
+        }
+      },
+      "text": "Every 3 months on the 15th"
+    }
+  ]
+}
