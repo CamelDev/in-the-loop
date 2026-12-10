@@ -1118,3 +1118,82 @@ describe("TaskDetailScreen", () => {
     });
   });
 });
+
+describe("ProjectScreen inline add uses quick-add parsing", () => {
+  const parsed = (over: Record<string, unknown>) => ({
+    valid: true,
+    title: "Call Sam Chen",
+    people: ["sam"],
+    risk: true,
+    blocked: false,
+    priority: "high",
+    choicesNeeded: [],
+    warnings: [],
+    tokens: [],
+    ...over,
+  });
+
+  async function openAddForm() {
+    renderProjectRoute();
+    await waitFor(() => expect(screen.getByRole("region", { name: "To do" })).toBeTruthy());
+    fireEvent.click(
+      screen.getAllByRole("button", { name: "Add a task" })[0],
+    );
+    return screen.getByLabelText("New task in To do") as HTMLInputElement;
+  }
+
+  test("parses @person, #risk and !priority and creates the task in this project and column", async () => {
+    const api = createMockApi();
+    const create = mock(async () => ({ data: TASK_TODO_RISK, etag: "etag-new" }));
+    const parse = mock(async () => parsed({}));
+    (api.tasks as unknown as { create: unknown }).create = create;
+    (api.quickAdd as unknown as { parse: unknown }).parse = parse;
+    (window as unknown as { intheloop: InTheLoopApi }).intheloop = api;
+
+    const input = await openAddForm();
+    fireEvent.change(input, { target: { value: "Call @sam #risk !high" } });
+    fireEvent.submit(input.closest("form")!);
+
+    await waitFor(() => expect(create.mock.calls.length).toBe(1));
+    expect(parse.mock.calls[0]).toEqual(["Call @sam #risk !high"]);
+    const arg = (create.mock.calls[0] as unknown[])[0] as Record<string, unknown>;
+    expect(arg.title).toBe("Call Sam Chen");
+    expect(arg.project).toBe("website");
+    expect(arg.status).toBe("todo");
+    expect(arg.priority).toBe("high");
+    expect(arg.risk).toBe(true);
+    expect(arg.people).toEqual(["sam"]);
+  });
+
+  test("does not create the task and shows the message when a required choice is open", async () => {
+    const api = createMockApi();
+    const create = mock(async () => ({ data: TASK_TODO_RISK, etag: "etag-new" }));
+    const parse = mock(async () =>
+      parsed({
+        choicesNeeded: [
+          {
+            key: "@anna",
+            token: "@anna",
+            target: "person",
+            reason: "ambiguous_person",
+            required: true,
+            message: "@anna matches multiple people. Choose one.",
+            options: [],
+          },
+        ],
+      }),
+    );
+    (api.tasks as unknown as { create: unknown }).create = create;
+    (api.quickAdd as unknown as { parse: unknown }).parse = parse;
+    (window as unknown as { intheloop: InTheLoopApi }).intheloop = api;
+
+    const input = await openAddForm();
+    fireEvent.change(input, { target: { value: "Ping @anna" } });
+    fireEvent.submit(input.closest("form")!);
+
+    await waitFor(() =>
+      expect(screen.getByText("@anna matches multiple people. Choose one.")).toBeTruthy(),
+    );
+    expect(create.mock.calls.length).toBe(0);
+  });
+});

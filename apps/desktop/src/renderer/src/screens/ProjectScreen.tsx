@@ -306,12 +306,28 @@ export function ProjectScreen() {
   });
 
   const createMutation = useMutation({
-    mutationFn: ({ title, status }: { title: string; status: OpenStatus }) =>
-      window.intheloop.tasks.create({
-        title,
+    mutationFn: async ({ text, status }: { text: string; status: OpenStatus }) => {
+      // Same token parsing as the quick-add bar (@person, #risk, !priority, dates, waiting:@).
+      // The board's own project and column always win over a parsed #project.
+      const parsed = await window.intheloop.quickAdd.parse(text);
+      const required = parsed.choicesNeeded.find((c) => c.required);
+      if (required) throw new Error(required.message);
+      if (!parsed.valid) {
+        throw new Error(parsed.warnings[0]?.message ?? "Task title cannot be empty.");
+      }
+      return window.intheloop.tasks.create({
+        title: parsed.title,
         project: slug,
         status,
-      }),
+        priority: parsed.priority,
+        risk: parsed.risk,
+        ...(parsed.blocked ? { blocked: true } : {}),
+        people: parsed.people,
+        ...(parsed.due !== undefined ? { due: parsed.due } : {}),
+        ...(parsed.initiative !== undefined ? { initiative: parsed.initiative } : {}),
+        ...(parsed.waitingOn !== undefined ? { waitingOn: parsed.waitingOn } : {}),
+      });
+    },
     onSuccess: () => {
       setActionError(null);
       setDraftTitle("");
@@ -529,7 +545,7 @@ export function ProjectScreen() {
     e.preventDefault();
     const title = draftTitle.trim();
     if (!title || meta?.readOnly || createMutation.isPending) return;
-    createMutation.mutate({ title, status });
+    createMutation.mutate({ text: title, status });
   };
 
   const renderAvatars = (task: Task) =>
