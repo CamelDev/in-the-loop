@@ -419,6 +419,22 @@ export function InitiativesScreen() {
     });
   };
 
+  const renderPersonAvatar = (slug: string) => {
+    const person = peopleBySlug.get(slug);
+    const name = person?.name ?? slug;
+    return (
+      <span
+        key={slug}
+        {...avatarProps(slug, person?.color)}
+        role="img"
+        title={name}
+        aria-label={name}
+      >
+        <span aria-hidden="true">{initials(name)}</span>
+      </span>
+    );
+  };
+
   const renderWallItem = (item: WallItem) => {
     if (item.type === "blocker") {
       const { task } = item;
@@ -454,14 +470,10 @@ export function InitiativesScreen() {
             <div className="sticky-meta">
               {initNameLabel && <span className="sticky-pill sticky-pill-init">{initNameLabel}</span>}
               {projectLabel && <span className="sticky-pill">{projectLabel}</span>}
-              {task.people.map((slug) => (
-                <span key={slug} className="sticky-pill">
-                  {peopleBySlug.get(slug)?.name ?? slug}
-                </span>
-              ))}
+              {task.people.map((slug) => renderPersonAvatar(slug))}
               {task.waitingOn && !task.people.includes(task.waitingOn) && (
-                <span className="sticky-pill">
-                  Waiting: {peopleBySlug.get(task.waitingOn)?.name ?? task.waitingOn}
+                <span className="sticky-waiting">
+                  Waiting: {renderPersonAvatar(task.waitingOn)}
                 </span>
               )}
             </div>
@@ -505,11 +517,7 @@ export function InitiativesScreen() {
             <div className="sticky-meta">
               {initNameLabel && <span className="sticky-pill sticky-pill-init">{initNameLabel}</span>}
               {projectLabel && <span className="sticky-pill">{projectLabel}</span>}
-              {task.people.map((slug) => (
-                <span key={slug} className="sticky-pill">
-                  {peopleBySlug.get(slug)?.name ?? slug}
-                </span>
-              ))}
+              {task.people.map((slug) => renderPersonAvatar(slug))}
             </div>
             <div className="sticky-actions">
               <button
@@ -571,14 +579,10 @@ export function InitiativesScreen() {
           <div className="sticky-meta">
             {initNameLabel && <span className="sticky-pill sticky-pill-init">{initNameLabel}</span>}
             {projectLabel && <span className="sticky-pill">{projectLabel}</span>}
-            {task.people.map((slug) => (
-              <span key={slug} className="sticky-pill">
-                {peopleBySlug.get(slug)?.name ?? slug}
-              </span>
-            ))}
+            {task.people.map((slug) => renderPersonAvatar(slug))}
             {task.waitingOn && !task.people.includes(task.waitingOn) && (
-              <span className="sticky-pill">
-                Waiting: {peopleBySlug.get(task.waitingOn)?.name ?? task.waitingOn}
+              <span className="sticky-waiting">
+                Waiting: {renderPersonAvatar(task.waitingOn)}
               </span>
             )}
           </div>

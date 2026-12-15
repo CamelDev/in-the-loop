@@ -89,6 +89,8 @@ export interface Person {
   slug: string;
   name: string;
   role?: string;
+  /** Free-form Markdown notes about the person (stored in the person's JSON file). */
+  notes?: string;
   color?: ProjectColor;
   archived?: boolean;
   createdAt: string;

@@ -48,7 +48,20 @@ function compareTimelineTasks(a: Task, b: Task): number {
   return a.title.localeCompare(b.title, undefined, { sensitivity: "base" });
 }
 
-type TimelineMode = "week" | "month";
+type TimelineMode = "week" | "month" | "quarter" | "half";
+
+/** Ranges longer than a month: they start on the 1st of the anchor's month and span this many months. */
+const MULTI_MONTH_SPAN: Partial<Record<TimelineMode, number>> = {
+  quarter: 3,
+  half: 6,
+};
+
+const RANGE_OPTIONS: readonly { mode: TimelineMode; label: string }[] = [
+  { mode: "week", label: "Week" },
+  { mode: "month", label: "Month" },
+  { mode: "quarter", label: "3 months" },
+  { mode: "half", label: "6 months" },
+];
 type TimelineGroupBy = "initiative" | "project";
 
 const SHORT_DOW = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"] as const;
@@ -84,6 +97,16 @@ function getMonthBounds(dateStr: string): {
   return { start, days, label: `${getMonthName(m)} ${y}` };
 }
 
+function getMultiMonthBounds(
+  dateStr: string,
+  months: number,
+): { start: string; days: number; label: string } {
+  const first = getMonthBounds(dateStr);
+  const last = getMonthBounds(shiftMonth(dateStr, months - 1));
+  const days = diffDays(first.start, addDays(last.start, last.days));
+  return { start: first.start, days, label: `${first.label} – ${last.label}` };
+}
+
 function shiftMonth(dateStr: string, deltaMonths: number): string {
   const [y, m] = dateStr.split("-").map(Number);
   const dt = new Date(Date.UTC(y, m - 1 + deltaMonths, 1));
@@ -114,8 +137,13 @@ function computeBarGeometry(
   return { leftPct, widthPct, ongoing: span.end === null };
 }
 
-function getTaskSpan(task: Task, initiativeDue?: string): BarSpan {
-  const start = task.createdAt.slice(0, 10);
+function getTaskSpan(
+  task: Task,
+  initiativeDue?: string,
+  notBefore?: string,
+): BarSpan {
+  const created = task.createdAt.slice(0, 10);
+  const start = notBefore && notBefore > created ? notBefore : created;
   if (task.status === "done" && task.completedAt) {
     const doneDate = task.completedAt.slice(0, 10);
     return { start, end: doneDate >= start ? doneDate : start };
@@ -127,6 +155,40 @@ function getTaskSpan(task: Task, initiativeDue?: string): BarSpan {
     return { start, end: initiativeDue >= start ? initiativeDue : start };
   }
   return { start, end: null };
+}
+
+/**
+ * Bar spans for every task. A task cannot start before the tasks it depends on end, so its
+ * start is pushed to the latest end among its prerequisites (following chains). Prerequisites
+ * with no end date, or missing ones, do not move it. Derived on render, never stored.
+ */
+function computeTaskSpans(
+  tasks: readonly Task[],
+  initiativeDue: (slug: string | undefined) => string | undefined,
+): Map<string, BarSpan> {
+  const byId = new Map(tasks.map((t) => [t.id, t]));
+  const spans = new Map<string, BarSpan>();
+  const visiting = new Set<string>();
+
+  const spanOf = (task: Task): BarSpan => {
+    const known = spans.get(task.id);
+    if (known) return known;
+    visiting.add(task.id);
+    let notBefore: string | undefined;
+    for (const depId of task.dependsOn ?? []) {
+      const dep = byId.get(depId);
+      if (!dep || visiting.has(depId)) continue; // missing or circular: ignore
+      const depEnd = spanOf(dep).end;
+      if (depEnd && (!notBefore || depEnd > notBefore)) notBefore = depEnd;
+    }
+    visiting.delete(task.id);
+    const span = getTaskSpan(task, initiativeDue(task.initiative), notBefore);
+    spans.set(task.id, span);
+    return span;
+  };
+
+  for (const t of tasks) spanOf(t);
+  return spans;
 }
 
 function computeGroupSpan(
@@ -281,7 +343,10 @@ export function TimelineScreen() {
         rangeLabel: `${formatAbbrevDayDate(start)} – ${formatAbbrevDayDate(end)}`,
       };
     }
-    const mb = getMonthBounds(anchorDate);
+    const span = MULTI_MONTH_SPAN[mode];
+    const mb = span
+      ? getMultiMonthBounds(anchorDate, span)
+      : getMonthBounds(anchorDate);
     return {
       windowStart: mb.start,
       dayCount: mb.days,
@@ -383,6 +448,16 @@ export function TimelineScreen() {
 
   const resolveTaskInitiative = (task: Task): string | undefined => task.initiative;
 
+  const taskSpans = useMemo(() => {
+    const dueBySlug = new Map(visibleInitiatives.map((i) => [i.slug, i.due]));
+    return computeTaskSpans(
+      (tasksQuery.data ?? []).map((e) => e.data),
+      (slug) => (slug ? dueBySlug.get(slug) : undefined),
+    );
+  }, [tasksQuery.data, visibleInitiatives]);
+  const spanFor = (task: Task): BarSpan =>
+    taskSpans.get(task.id) ?? getTaskSpan(task);
+
   interface ProjectGroup {
     slug: string;
     name: string;
@@ -425,7 +500,7 @@ export function TimelineScreen() {
       const direct: { task: Task; span: BarSpan }[] = [];
 
       for (const t of initTasks) {
-        const span = getTaskSpan(t, init.due);
+        const span = spanFor(t);
         if (!computeBarGeometry(span, windowStart, dayCount)) continue;
         if (t.project && projectsBySlug.has(t.project)) {
           const arr = byProj.get(t.project) ?? [];
@@ -473,7 +548,7 @@ export function TimelineScreen() {
     }
 
     const randItems = unassigned
-      .map((task) => ({ task, span: getTaskSpan(task) }))
+      .map((task) => ({ task, span: spanFor(task) }))
       .filter((item) => computeBarGeometry(item.span, windowStart, dayCount) !== null)
       .sort((a, b) => compareTimelineTasks(a.task, b.task));
     const randSpan = computeGroupSpan(
@@ -496,6 +571,7 @@ export function TimelineScreen() {
     today,
     windowStart,
     dayCount,
+    taskSpans,
   ]);
 
   interface ByProjectGroup {
@@ -524,8 +600,7 @@ export function TimelineScreen() {
     for (const task of filteredTasks) {
       const initSlug = resolveTaskInitiative(task);
       if (!initVisible(initSlug)) continue;
-      const init = initSlug ? initBySlug.get(initSlug) : undefined;
-      const span = getTaskSpan(task, init?.due);
+      const span = spanFor(task);
       if (!computeBarGeometry(span, windowStart, dayCount)) continue;
       const item = { task, span };
       if (task.project && projectsBySlug.has(task.project)) {
@@ -588,16 +663,21 @@ export function TimelineScreen() {
     today,
     windowStart,
     dayCount,
+    taskSpans,
   ]);
 
   const handlePrev = () => {
     setAnchorDate((prev) =>
-      mode === "week" ? addDays(prev, -7) : shiftMonth(prev, -1),
+      mode === "week"
+        ? addDays(prev, -7)
+        : shiftMonth(prev, -(MULTI_MONTH_SPAN[mode] ?? 1)),
     );
   };
   const handleNext = () => {
     setAnchorDate((prev) =>
-      mode === "week" ? addDays(prev, 7) : shiftMonth(prev, 1),
+      mode === "week"
+        ? addDays(prev, 7)
+        : shiftMonth(prev, MULTI_MONTH_SPAN[mode] ?? 1),
     );
   };
   const handleToday = () => setAnchorDate(today);
@@ -606,12 +686,54 @@ export function TimelineScreen() {
     setModalState({ open: true, date });
   };
 
+  const isMultiMonth = MULTI_MONTH_SPAN[mode] !== undefined;
+
   const gridStyle = {
     gridTemplateColumns:
       mode === "week"
         ? `240px repeat(7, minmax(84px, 1fr))`
-        : `220px repeat(${dayCount}, minmax(44px, 1fr))`,
+        : mode === "month"
+          ? `220px repeat(${dayCount}, minmax(44px, 1fr))`
+          : `220px repeat(${dayCount}, minmax(${mode === "quarter" ? 12 : 6}px, 1fr))`,
   };
+
+  const monthSegments = useMemo(() => {
+    const segs: { start: string; col: number; span: number; label: string; short: string }[] = [];
+    days.forEach((d, i) => {
+      const last = segs[segs.length - 1];
+      if (last && last.start.slice(0, 7) === d.date.slice(0, 7)) {
+        last.span += 1;
+      } else {
+        const m = Number(d.date.slice(5, 7));
+        const name = getMonthName(m);
+        segs.push({
+          start: d.date,
+          col: i + 1,
+          span: 1,
+          label: `${name} ${d.date.slice(0, 4)}`,
+          short: name.slice(0, 3),
+        });
+      }
+    });
+    return segs;
+  }, [days]);
+
+  const weekSegments = useMemo(() => {
+    const segs: { date: string; dom: number; col: number; span: number }[] = [];
+    days.forEach((d, i) => {
+      if (d.dow === "Mon") {
+        segs.push({
+          date: d.date,
+          dom: d.dom,
+          col: i + 1,
+          span: Math.min(7, days.length - i),
+        });
+      }
+    });
+    return segs;
+  }, [days]);
+
+  const todayIdx = days.findIndex((d) => d.isToday);
 
   const trackStyle = {
     gridTemplateColumns: `repeat(${dayCount}, 1fr)`,
@@ -648,22 +770,17 @@ export function TimelineScreen() {
               role="group"
               aria-label="Timeline range"
             >
-              <button
-                type="button"
-                className={`seg-btn${mode === "week" ? " on" : ""}`}
-                aria-pressed={mode === "week"}
-                onClick={() => setMode("week")}
-              >
-                Week
-              </button>
-              <button
-                type="button"
-                className={`seg-btn${mode === "month" ? " on" : ""}`}
-                aria-pressed={mode === "month"}
-                onClick={() => setMode("month")}
-              >
-                Month
-              </button>
+              {RANGE_OPTIONS.map((opt) => (
+                <button
+                  key={opt.mode}
+                  type="button"
+                  className={`seg-btn${mode === opt.mode ? " on" : ""}`}
+                  aria-pressed={mode === opt.mode}
+                  onClick={() => setMode(opt.mode)}
+                >
+                  {opt.label}
+                </button>
+              ))}
             </div>
           </div>
         </div>
@@ -687,7 +804,42 @@ export function TimelineScreen() {
                 </select>
               </div>
 
-              {days.map((d) => {
+              {isMultiMonth && (
+                <div className="g-multi-head" role="presentation">
+                  <div className="gm-row gm-months" style={trackStyle}>
+                    {monthSegments.map((s) => (
+                      <div
+                        key={s.start}
+                        className="gm-month"
+                        style={{ gridColumn: `${s.col} / span ${s.span}` }}
+                        title={s.label}
+                      >
+                        <span>{s.span >= 20 ? s.label : s.short}</span>
+                      </div>
+                    ))}
+                  </div>
+                  <div className="gm-row gm-weeks" style={trackStyle}>
+                    {todayIdx >= 0 && (
+                      <div
+                        className="gm-today"
+                        style={{ gridColumn: `${todayIdx + 1} / span 1` }}
+                      />
+                    )}
+                    {weekSegments.map((w) => (
+                      <div
+                        key={w.date}
+                        className="gm-week"
+                        style={{ gridColumn: `${w.col} / span ${w.span}` }}
+                        title={`Week of ${formatAbbrevDayDate(w.date)}`}
+                      >
+                        <span>{w.dom}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {!isMultiMonth && days.map((d) => {
                 const hasDump = dayLogDates.has(d.date);
                 return (
                   <div

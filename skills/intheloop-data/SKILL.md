@@ -149,12 +149,13 @@ A missing folder means no items of that kind; it is not an error. Files the app 
   "color": "blue",
   "createdAt": "2026-10-01T09:00:00Z",
   "name": "Anna Meyer",
+  "notes": "# Harbour Café\n\n- Prefers email over calls\n- Opens at **07:00**, best to reach her before the rush\n",
   "role": "Harbour Café, client contact",
   "slug": "anna-m"
 }
 ```
 
-Person: `slug`, `name` (1 to 80 characters) and `createdAt` are required; `role` (up to 120 characters, the role or context, such as a company), `color` (one of `blue`, `orange`, `green`, `purple`, `teal`, `pink`, `gray`, or a lowercase 6-digit hex color `#rrggbb`), and `archived` are optional. Two people may share a name; their slugs differ.
+Person: `slug`, `name` (1 to 80 characters) and `createdAt` are required; `role` (up to 120 characters, the role or context, such as a company), `notes` (free-form Markdown, up to 20000 characters, stored inside the person's JSON file; leave the key out when empty), `color` (one of `blue`, `orange`, `green`, `purple`, `teal`, `pink`, `gray`, or a lowercase 6-digit hex color `#rrggbb`), and `archived` are optional. Two people may share a name; their slugs differ.
 
 `initiatives/website-relaunch.json`
 

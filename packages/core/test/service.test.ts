@@ -168,8 +168,9 @@ describe("ipc-contract", () => {
     }
   });
 
-  test("CHANNEL_NAMES and EVENT_NAMES contain all expected channels and 13 events", () => {
-    expect(EVENT_NAMES.length).toBe(13);
+  test("CHANNEL_NAMES and EVENT_NAMES contain all expected channels and 14 events", () => {
+    expect(EVENT_NAMES.length).toBe(14);
+    expect(EVENT_NAMES).toContain("closeRequested");
     expect(EVENT_NAMES).toContain("changed");
     expect(EVENT_NAMES).toContain("clock");
     expect(EVENT_NAMES).toContain("shutdownDue");
@@ -216,6 +217,7 @@ describe("ipc-contract", () => {
     expect(CHANNEL_NAMES).not.toContain("dayLog:parse");
     expect(CHANNEL_NAMES).not.toContain("dayLog:promote");
     expect(CHANNEL_NAMES).toContain("meta:quit");
+    expect(CHANNEL_NAMES).toContain("meta:answerClose");
     expect(CHANNEL_NAMES).toContain("shutdown:state");
     expect(CHANNEL_NAMES).toContain("shutdown:saveStep");
     expect(CHANNEL_NAMES).toContain("shutdown:complete");
@@ -1764,6 +1766,30 @@ describe("core service", () => {
     });
     await svc["meta:quit"]();
     expect(quitCalls).toBe(1);
+  });
+
+  test("meta:answerClose passes a boolean answer to host.answerClose", async () => {
+    expect(() => validateChannelArgs("meta:answerClose", [true])).not.toThrow();
+    expect(() => validateChannelArgs("meta:answerClose", [false])).not.toThrow();
+    expect(() => validateChannelArgs("meta:answerClose", [])).toThrow(InTheLoopError);
+    expect(() => validateChannelArgs("meta:answerClose", ["yes"])).toThrow(InTheLoopError);
+    expect(() => validateChannelArgs("meta:answerClose", [true, 1])).toThrow(InTheLoopError);
+
+    const answers: boolean[] = [];
+    const svc = createCoreService({
+      getStore: () => undefined,
+      host: {
+        answerClose: (close) => {
+          answers.push(close);
+        },
+      },
+    });
+    await svc["meta:answerClose"](true);
+    await svc["meta:answerClose"](false);
+    expect(answers).toEqual([true, false]);
+
+    const bare = createCoreService({ getStore: () => undefined });
+    await expect(bare["meta:answerClose"](true)).resolves.toBeUndefined();
   });
 
   test("shutdown:* channels and markShutdownPrompted manage state, risk sorting, validation, and lifecycle", async () => {

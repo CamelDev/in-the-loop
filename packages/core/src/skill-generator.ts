@@ -70,7 +70,7 @@ ${writeSection}## Guardrails
 
 1. **Always orient first:** Call \`GET /v1/context\` before creating or filtering tasks so you use exact \`people\`, \`projects\`, and \`initiatives\` slugs.
 2. **Never guess ambiguous names:** If \`POST /v1/quick-add\` returns \`needsClarification: true\`, ask the user which match they meant instead of guessing.
-3. **Prefer safe note appends:** Use \`POST /v1/tasks/:id/note/append\` instead of \`PUT /v1/tasks/:id/note\` when adding context so existing notes are preserved.
+3. **Prefer safe note appends:** Use \`POST /v1/tasks/:id/note/append\` instead of \`PUT /v1/tasks/:id/note\` when adding context so existing notes are preserved. The same goes for people: use \`POST /v1/people/:slug/notes/append\` rather than replacing \`notes\` with \`PATCH\`.
 4. **No permanent deletes:** Deleting tasks, people, or projects is intentionally disabled on the API; complete or archive items instead.
 
 ## Common Workflows
@@ -168,5 +168,8 @@ curl -sS -X POST "${baseUrl}/v1/tasks/t-k3j9x2/note/append" \\
 | \`POST /v1/tasks/:id/complete\`, \`/reopen\` | Workflow state actions |
 | \`POST /v1/tasks/:id/quick-move\` | Body \`{"action": "...", "person"?}\` where action is \`start\`, \`wait\`, \`next_day\` or \`later\`. \`next_day\` sets \`due\` to the next workday (Monday on a Friday), \`later\` clears \`due\`, \`wait\` needs \`person\`. The old \`tomorrow\` action no longer exists. |
 | \`POST /v1/tasks/:id/note/append\`, \`PUT /v1/tasks/:id/note\` | Append or replace task Markdown note |
+| \`GET /v1/people/:slug\` | Single person (+ Markdown \`notes\` if any) |
+| \`PATCH /v1/people/:slug\` | Update a person (\`name\`, \`role\`, \`notes\`, \`color\`, \`archived\`); \`null\` clears \`role\` or \`notes\` |
+| \`POST /v1/people/:slug/notes/append\` | Append Markdown to a person's notes without overwriting them |
 `;
 }

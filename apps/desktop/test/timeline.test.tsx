@@ -384,4 +384,112 @@ describe("TimelineScreen", () => {
     fireEvent.click(screen.getByRole("button", { name: "← Prev" }));
     expect((await screen.findAllByText("Past due before window")).length).toBeGreaterThan(0);
   });
+
+  test("a task's bar starts no earlier than the end of the tasks it depends on (chained, derived)", async () => {
+    const base = {
+      status: "todo" as const,
+      priority: "normal" as const,
+      risk: false,
+      people: [],
+      subtasks: [],
+      createdAt: "2026-11-23T09:00:00Z",
+    };
+    const depTasks: WithEtag<Task>[] = [
+      { data: { ...base, id: "t-pre001", title: "Prereq A", rank: "b", due: "2026-11-25" }, etag: "a" },
+      // Done prerequisite ends on its completion date
+      {
+        data: {
+          ...base,
+          id: "t-pre002",
+          title: "Prereq B",
+          rank: "c",
+          status: "done",
+          completedAt: "2026-11-24T15:00:00Z",
+        },
+        etag: "b",
+      },
+      // Starts after A (25th), ends 27th
+      {
+        data: { ...base, id: "t-mid001", title: "Middle", rank: "d", due: "2026-11-27", dependsOn: ["t-pre001", "t-pre002"] },
+        etag: "c",
+      },
+      // Chained: starts after Middle (27th); no due, so ongoing
+      { data: { ...base, id: "t-end001", title: "Final", rank: "e", dependsOn: ["t-mid001"] }, etag: "d" },
+      // Prerequisite without an end date does not move the start
+      { data: { ...base, id: "t-und001", title: "Undated prereq", rank: "f" }, etag: "e" },
+      { data: { ...base, id: "t-fre001", title: "Free", rank: "g", due: "2026-11-26", dependsOn: ["t-und001"] }, etag: "f" },
+    ];
+    installMockApi(depTasks);
+    const { container } = renderTimeline();
+    await screen.findByRole("button", { name: "Collapse Random" });
+
+    const leftOf = (title: string) =>
+      Number.parseFloat(
+        (container.querySelector(`a.gbar[title="${title}"]`) as HTMLElement).style.left,
+      );
+    // Week is Mon 23 – Sun 29: left is day index * 100 / 7
+    const dayIndex = (title: string) => Math.round((leftOf(title) * 7) / 100);
+    expect(dayIndex("Prereq A")).toBe(0);
+    expect(dayIndex("Middle")).toBe(2);
+    expect(dayIndex("Final")).toBe(4);
+    expect(dayIndex("Free")).toBe(0);
+  });
+
+  test("3 months and 6 months ranges start at the current month, step by their length, and show far-off tasks", async () => {
+    const tasksWithFarDue: WithEtag<Task>[] = [
+      ...TASKS,
+      {
+        data: {
+          id: "t-far001",
+          title: "Starts in January",
+          project: "website",
+          status: "todo",
+          priority: "normal",
+          risk: false,
+          rank: "y",
+          people: [],
+          subtasks: [],
+          createdAt: "2027-01-10T09:00:00Z",
+          due: "2027-01-20",
+        },
+        etag: "t-far",
+      },
+    ];
+    installMockApi(tasksWithFarDue);
+    const { container } = renderTimeline();
+    await screen.findByRole("button", { name: "Collapse Website relaunch" });
+
+    // Month view (November) does not reach January
+    fireEvent.click(screen.getByRole("button", { name: "Month" }));
+    expect(screen.queryByText("Starts in January")).toBeNull();
+
+    // 3 months: Nov 2026 – Jan 2027, 92 day columns, month labels in the header
+    fireEvent.click(screen.getByRole("button", { name: "3 months" }));
+    expect(screen.getByText(/November 2026 – January 2027/)).toBeTruthy();
+    // One header block (no per-day cells): a month row spanning each month's columns, and a week row
+    expect(container.querySelectorAll(".g-day").length).toBe(0);
+    const months = [...container.querySelectorAll(".gm-month")];
+    expect(months.map((m) => (m as HTMLElement).style.gridColumn)).toEqual([
+      "1 / span 30",
+      "31 / span 31",
+      "62 / span 31",
+    ]);
+    expect(months[0].textContent).toBe("November 2026");
+    // Nov 2026 starts on a Sunday: the first Monday is the 2nd, at column 2
+    expect((container.querySelector(".gm-week") as HTMLElement).style.gridColumn).toBe("2 / span 7");
+    expect(container.querySelector(".gm-week")?.textContent).toBe("2");
+    expect(screen.getAllByText("Starts in January").length).toBeGreaterThan(0);
+    // No per-day Day log buttons in long ranges
+    expect(screen.queryByRole("button", { name: /^Day log for/ })).toBeNull();
+
+    fireEvent.click(screen.getByRole("button", { name: "Next →" }));
+    expect(screen.getByText(/February 2027 – April 2027/)).toBeTruthy();
+
+    // 6 months: starts at the anchor's month and steps by 6
+    fireEvent.click(screen.getByRole("button", { name: "Today" }));
+    fireEvent.click(screen.getByRole("button", { name: "6 months" }));
+    expect(screen.getByText(/November 2026 – April 2027/)).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "← Prev" }));
+    expect(screen.getByText(/May 2026 – October 2026/)).toBeTruthy();
+  });
 });

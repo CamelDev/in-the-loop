@@ -1,7 +1,7 @@
 {
   "name": "@intheloop/desktop",
   "productName": "InTheLoop",
-  "version": "0.1.7",
+  "version": "0.1.8",
   "description": "Local-first desktop app for tasks, day log, focus blocks, and shutdown ritual.",
   "homepage": "https://github.com/CamelDev/in-the-loop",
   "author": "InTheLoop",

@@ -38,6 +38,7 @@ import {
 } from "@intheloop/core";
 import { LocalApiServer } from "./api-server.ts";
 import { createCloseGuard } from "./close-guard.ts";
+import { createClosePrompt } from "./close-prompt.ts";
 import { DayClock } from "./day-clock.ts";
 import { FocusDriver } from "./focus-driver.ts";
 import { registerIpcHandlers } from "./ipc.ts";
@@ -97,7 +98,8 @@ let lastClockSnapshot: ClockSnapshot | undefined;
 let testClockMs: number | null = null;
 const getNow = (): Date => (testClockMs !== null ? new Date(testClockMs) : new Date());
 
-async function confirmCloseApp(win: BrowserWindow): Promise<boolean> {
+/** Native fallback for when the page cannot show the close question (still loading, crashed). */
+async function confirmCloseAppNative(win: BrowserWindow): Promise<boolean> {
   const { response } = await dialog.showMessageBox(win, {
     type: "question",
     title: APP_DISPLAY_NAME,
@@ -109,6 +111,28 @@ async function confirmCloseApp(win: BrowserWindow): Promise<boolean> {
     noLink: true,
   });
   return response === 0;
+}
+
+let closePromptWindow: BrowserWindow | undefined;
+const closePrompt = createClosePrompt({
+  canAsk: () => {
+    const win = closePromptWindow;
+    return (
+      !!win &&
+      !win.isDestroyed() &&
+      !win.webContents.isLoading() &&
+      !win.webContents.isCrashed()
+    );
+  },
+  request: () => {
+    closePromptWindow!.webContents.send("intheloop:event:closeRequested", {});
+  },
+  fallback: () => confirmCloseAppNative(closePromptWindow!),
+});
+
+function confirmCloseApp(win: BrowserWindow): Promise<boolean> {
+  closePromptWindow = win;
+  return closePrompt.ask();
 }
 
 function confirmDiscardChanges(win: BrowserWindow): boolean {
@@ -449,6 +473,9 @@ function createWindow(): BrowserWindow {
   win.webContents.on("will-prevent-unload", (event) =>
     closeGuard.handleUnloadPrevented(event, win),
   );
+  // The page reloaded or crashed while the close question was showing: keep the window.
+  win.webContents.on("did-start-loading", () => closePrompt.answer(false));
+  win.webContents.on("render-process-gone", () => closePrompt.answer(false));
   win.on("close", () => {
     if (boundsTimer !== undefined) {
       clearTimeout(boundsTimer);
@@ -692,6 +719,7 @@ if (gotLock) {
         quitApp: () => {
           app.quit();
         },
+        answerClose: (close: boolean) => closePrompt.answer(close),
         getTheme: () => getThemeState(),
         setTheme: (mode) => applyTheme(mode, true),
         listWorkspaces: () => getWorkspacesState(),

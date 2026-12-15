@@ -63,6 +63,25 @@ function loadViewMode(): ProjectViewMode {
   }
 }
 
+const SORT_STORAGE_KEY = "intheloop.projectSort";
+
+function loadSort(): TaskSortMode {
+  try {
+    const v = localStorage.getItem(SORT_STORAGE_KEY);
+    return v === "rank" || v === "due" || v === "priority" ? v : "priority";
+  } catch {
+    return "priority";
+  }
+}
+
+function saveSort(mode: TaskSortMode): void {
+  try {
+    localStorage.setItem(SORT_STORAGE_KEY, mode);
+  } catch {
+    // Storage unavailable: the preference just won't persist.
+  }
+}
+
 function saveViewMode(mode: ProjectViewMode): void {
   try {
     localStorage.setItem(VIEW_MODE_STORAGE_KEY, mode);
@@ -91,6 +110,26 @@ function initials(name: string): string {
 
 function compareRankAsc(a: Task, b: Task): number {
   return a.rank < b.rank ? -1 : a.rank > b.rank ? 1 : 0;
+}
+
+type TaskSortMode = "rank" | "priority" | "due";
+
+const PRIORITY_ORDER: Record<Task["priority"], number> = { high: 0, normal: 1, later: 2 };
+
+function compareDue(aDue?: string, bDue?: string): number {
+  if (aDue && bDue) return aDue.localeCompare(bDue);
+  if (aDue) return -1;
+  if (bDue) return 1;
+  return 0;
+}
+
+function compareTasks(a: Task, b: Task, sortBy: TaskSortMode): number {
+  if (sortBy === "rank") return compareRankAsc(a, b);
+  const priDiff = (PRIORITY_ORDER[a.priority] ?? 1) - (PRIORITY_ORDER[b.priority] ?? 1);
+  const dueDiff = compareDue(a.due, b.due);
+  const first = sortBy === "due" ? dueDiff : priDiff;
+  const second = sortBy === "due" ? priDiff : dueDiff;
+  return first || second || compareRankAsc(a, b);
 }
 
 function compareCompletedDesc(a: Task, b: Task): number {
@@ -124,6 +163,12 @@ export function ProjectScreen() {
   const [initiativeFilter, setInitiativeFilter] = useState<string | undefined>(undefined);
   const [dueThisWeek, setDueThisWeek] = useState(false);
   const [showArchived, setShowArchived] = useState(false);
+  const [sortBy, setSortByState] = useState<TaskSortMode>(loadSort);
+  const setSortBy = (update: (prev: TaskSortMode) => TaskSortMode) => {
+    const next = update(sortBy);
+    setSortByState(next);
+    saveSort(next);
+  };
 
   const [addingColumn, setAddingColumn] = useState<OpenStatus | null>(null);
   const [draftTitle, setDraftTitle] = useState("");
@@ -283,11 +328,11 @@ export function ProjectScreen() {
     for (const task of filteredTasks) {
       grouped[task.status].push(task);
     }
-    grouped.todo.sort(compareRankAsc);
-    grouped.in_progress.sort(compareRankAsc);
+    grouped.todo.sort((a, b) => compareTasks(a, b, sortBy));
+    grouped.in_progress.sort((a, b) => compareTasks(a, b, sortBy));
     grouped.done.sort(compareCompletedDesc);
     return grouped;
-  }, [filteredTasks]);
+  }, [filteredTasks, sortBy]);
 
   const invalidateTasks = () => {
     void queryClient.invalidateQueries({ queryKey: queryKeys.tasksRoot });
@@ -1016,23 +1061,43 @@ export function ProjectScreen() {
           </button>
         </div>
 
-        <div className="seg project-view-toggle" role="group" aria-label="View">
-          <button
-            type="button"
-            className={`seg-btn${viewMode === "board" ? " on" : ""}`}
-            aria-pressed={viewMode === "board"}
-            onClick={() => setViewMode("board")}
-          >
-            Board
-          </button>
-          <button
-            type="button"
-            className={`seg-btn${viewMode === "list" ? " on" : ""}`}
-            aria-pressed={viewMode === "list"}
-            onClick={() => setViewMode("list")}
-          >
-            List
-          </button>
+        <div className="project-toolbar-end">
+          <div className="seg project-view-toggle" role="group" aria-label="View">
+            <button
+              type="button"
+              className={`seg-btn${viewMode === "board" ? " on" : ""}`}
+              aria-pressed={viewMode === "board"}
+              onClick={() => setViewMode("board")}
+            >
+              Board
+            </button>
+            <button
+              type="button"
+              className={`seg-btn${viewMode === "list" ? " on" : ""}`}
+              aria-pressed={viewMode === "list"}
+              onClick={() => setViewMode("list")}
+            >
+              List
+            </button>
+          </div>
+          <div className="filter-chips" role="group" aria-label="Sort tasks">
+            <button
+              type="button"
+              className={`fchip${sortBy === "priority" ? " on" : ""}`}
+              aria-pressed={sortBy === "priority"}
+              onClick={() => setSortBy((prev) => (prev === "priority" ? "rank" : "priority"))}
+            >
+              ↓ By priority
+            </button>
+            <button
+              type="button"
+              className={`fchip${sortBy === "due" ? " on" : ""}`}
+              aria-pressed={sortBy === "due"}
+              onClick={() => setSortBy((prev) => (prev === "due" ? "rank" : "due"))}
+            >
+              ↓ By due date
+            </button>
+          </div>
         </div>
       </div>
 

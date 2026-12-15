@@ -124,6 +124,8 @@ export interface HostCallbacks {
   testNotification?: () => Promise<TestNotificationResult> | TestNotificationResult;
   onFocusChanged?: (snapshot: FocusSnapshot) => void;
   quitApp?: () => Promise<void> | void;
+  /** The user's answer to the in-app close question. */
+  answerClose?: (close: boolean) => void;
   getTheme?: () => ThemeState;
   setTheme?: (mode: ThemeMode) => ThemeState;
   listWorkspaces?: () => Promise<WorkspacesState> | WorkspacesState;
@@ -780,6 +782,10 @@ export function createCoreService(ctx: CoreServiceContext): CoreServiceHandlers 
       }
     },
 
+    "meta:answerClose": async (close: boolean): Promise<void> => {
+      ctx.host?.answerClose?.(close);
+    },
+
     "tasks:list": async (filter?: TaskListFilter): Promise<WithEtag<Task>[]> => {
       const store = requireStore();
       const searchQuery = normalizeSearchQuery(filter?.search);
@@ -1265,6 +1271,11 @@ export function createCoreService(ctx: CoreServiceContext): CoreServiceHandlers 
         name: input.name,
         createdAt: nowTimestamp(now()),
         ...(input.role !== undefined ? { role: input.role } : {}),
+        ...(typeof input.notes === "string" && input.notes.trim().length === 0
+          ? {}
+          : input.notes !== undefined
+            ? { notes: input.notes }
+            : {}),
         ...(input.color !== undefined ? { color: input.color } : {}),
         ...(input.archived !== undefined ? { archived: input.archived } : {}),
       };
@@ -1288,8 +1299,9 @@ export function createCoreService(ctx: CoreServiceContext): CoreServiceHandlers 
       const next = applyPatch(
         existing.data,
         patch as Record<string, unknown>,
-        ["name", "role", "color", "archived"],
+        ["name", "role", "notes", "color", "archived"],
       );
+      if (typeof next.notes === "string" && next.notes.trim().length === 0) delete next.notes;
       return store.updatePerson(slug, next, etag);
     },
 

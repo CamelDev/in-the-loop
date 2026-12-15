@@ -97,6 +97,7 @@ function createMockApi(overrides?: {
       discardIntent: mock(async () => undefined),
       copyText: overrides?.copyText ?? mock(async () => undefined),
       quit: mock(async () => undefined),
+      answerClose: mock(async () => {}),
     },
     tasks: {
       list: mock(async () => []),

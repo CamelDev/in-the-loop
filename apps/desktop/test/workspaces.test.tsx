@@ -249,6 +249,7 @@ function createTestHarness(opts?: {
       discardIntent: mock(async () => undefined),
       copyText: mock(async () => undefined),
       quit: mock(async () => undefined),
+      answerClose: mock(async () => {}),
     },
     day: {
       clock: mock(async () => clock),

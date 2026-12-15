@@ -18,6 +18,7 @@ import {
 import { ColorPicker } from "../components/ColorPicker";
 import { ConflictBanner } from "../components/ConflictBanner";
 import { formatErrorMessage, getErrorCode, pluralize } from "../utils/date";
+import { renderSafeMarkdown } from "../utils/markdown";
 import {
   avatarProps,
   extractConflictPayload,
@@ -58,6 +59,8 @@ export function PeopleScreen() {
   // Edit form state
   const [editName, setEditName] = useState("");
   const [editRole, setEditRole] = useState("");
+  const [editNotes, setEditNotes] = useState("");
+  const [notesMode, setNotesMode] = useState<"edit" | "preview">("edit");
   const [editColor, setEditColor] = useState<ProjectColor | "">("");
   const [editError, setEditError] = useState<string | null>(null);
   const [editConflict, setEditConflict] = useState<PersonConflictState | null>(null);
@@ -113,6 +116,8 @@ export function PeopleScreen() {
     if (!selectedEntry) return;
     setEditName(selectedEntry.data.name);
     setEditRole(selectedEntry.data.role ?? "");
+    setEditNotes(selectedEntry.data.notes ?? "");
+    setNotesMode(selectedEntry.data.notes?.trim() ? "preview" : "edit");
     setEditColor(selectedEntry.data.color ?? "");
     setEditError(null);
     setEditConflict(null);
@@ -221,6 +226,7 @@ export function PeopleScreen() {
       setEditConflict(null);
       setEditName(updated.data.name);
       setEditRole(updated.data.role ?? "");
+      setEditNotes(updated.data.notes ?? "");
       setEditColor(updated.data.color ?? "");
       setDialog(null);
       invalidatePeople();
@@ -293,6 +299,7 @@ export function PeopleScreen() {
       patch: {
         name,
         role: role || undefined,
+        notes: editNotes.trim() ? editNotes : undefined,
         color: editColor || undefined,
       },
       etag: selectedEntry.etag,
@@ -304,6 +311,7 @@ export function PeopleScreen() {
     if (current) {
       setEditName(current.data.name);
       setEditRole(current.data.role ?? "");
+      setEditNotes(current.data.notes ?? "");
       setEditColor(current.data.color ?? "");
     }
     setEditConflict(null);
@@ -553,7 +561,7 @@ export function PeopleScreen() {
           }}
         >
           <div
-            className="modal-dialog"
+            className="modal-dialog modal-dialog-wide"
             role="dialog"
             aria-modal="true"
             aria-labelledby="edit-person-heading"
@@ -600,6 +608,58 @@ export function PeopleScreen() {
                   disabled={readOnly || updateMutation.isPending}
                   onChange={(e) => setEditRole(e.target.value)}
                 />
+              </div>
+
+              <div className="field">
+                <div className="card-head">
+                  <label htmlFor="edit-person-notes" className="flabel">
+                    Notes
+                  </label>
+                  <div className="seg" role="group" aria-label="Notes view">
+                    <button
+                      type="button"
+                      className={`seg-btn${notesMode === "edit" ? " on" : ""}`}
+                      aria-pressed={notesMode === "edit"}
+                      onClick={() => setNotesMode("edit")}
+                    >
+                      Edit
+                    </button>
+                    <button
+                      type="button"
+                      className={`seg-btn${notesMode === "preview" ? " on" : ""}`}
+                      aria-pressed={notesMode === "preview"}
+                      onClick={() => setNotesMode("preview")}
+                    >
+                      Preview
+                    </button>
+                  </div>
+                </div>
+                {notesMode === "edit" ? (
+                  <textarea
+                    id="edit-person-notes"
+                    className="mono input"
+                    rows={8}
+                    value={editNotes}
+                    disabled={readOnly || updateMutation.isPending}
+                    placeholder="Write notes about this person in Markdown…"
+                    onChange={(e) => setEditNotes(e.target.value)}
+                    style={{
+                      minHeight: "160px",
+                      padding: "12px",
+                      resize: "vertical",
+                      lineHeight: 1.55,
+                      fontVariantLigatures: "none",
+                    }}
+                  />
+                ) : editNotes.trim().length > 0 ? (
+                  <div
+                    className="md-preview"
+                    aria-label="Notes preview"
+                    dangerouslySetInnerHTML={{ __html: renderSafeMarkdown(editNotes) }}
+                  />
+                ) : (
+                  <p className="muted">No notes yet.</p>
+                )}
               </div>
 
               <div className="field">

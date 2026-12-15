@@ -109,6 +109,7 @@ export interface CreatePersonInput {
   slug: string;
   name: string;
   role?: string;
+  notes?: string;
   color?: ProjectColor;
   archived?: boolean;
 }
@@ -116,6 +117,7 @@ export interface CreatePersonInput {
 export interface UpdatePersonPatch {
   name?: string;
   role?: string;
+  notes?: string;
   color?: ProjectColor;
   archived?: boolean;
 }
@@ -417,6 +419,10 @@ export interface ChannelMap {
     args: [];
     result: void;
   };
+  "meta:answerClose": {
+    args: [close: boolean];
+    result: void;
+  };
   "tasks:list": {
     args: [filter?: TaskListFilter];
     result: WithEtag<Task>[];
@@ -702,6 +708,8 @@ export interface EventMap {
   about: CoreAboutEvent;
   theme: ThemeState;
   workspaces: WorkspacesState;
+  /** The window's close button was pressed: show the close question in the app. */
+  closeRequested: Record<string, never>;
 }
 
 export const CHANNEL_NAMES = [
@@ -719,6 +727,7 @@ export const CHANNEL_NAMES = [
   "meta:discardIntent",
   "meta:copyText",
   "meta:quit",
+  "meta:answerClose",
   "tasks:list",
   "tasks:get",
   "tasks:create",
@@ -801,6 +810,7 @@ export const EVENT_NAMES = [
   "about",
   "theme",
   "workspaces",
+  "closeRequested",
 ] as const satisfies readonly (keyof EventMap)[];
 
 export interface InTheLoopApi {
@@ -819,6 +829,7 @@ export interface InTheLoopApi {
     discardIntent: (id: string) => Promise<void>;
     copyText: (text: string) => Promise<void>;
     quit: () => Promise<void>;
+    answerClose: (close: boolean) => Promise<void>;
   };
   tasks: {
     list: (filter?: TaskListFilter) => Promise<WithEtag<Task>[]>;
@@ -1118,6 +1129,12 @@ function assertArgRange(channel: string, args: unknown[], min: number, max = min
 function assertNonEmptyString(val: unknown, label: string): asserts val is string {
   if (typeof val !== "string" || val.trim().length === 0) {
     throw new InTheLoopError("invalid", `${label} must be a non-empty string`);
+  }
+}
+
+function assertOptionalNotes(val: unknown): void {
+  if (val !== undefined && typeof val !== "string") {
+    throw new InTheLoopError("invalid", "notes must be a string");
   }
 }
 
@@ -1621,6 +1638,7 @@ export function validateChannelArgs(channel: keyof ChannelMap, args: unknown[]):
       assertPlainObj(args[0], "input");
       assertNonEmptyString(args[0].slug, "slug");
       assertNonEmptyString(args[0].name, "name");
+      if (channel === "people:create") assertOptionalNotes(args[0].notes);
       return;
 
     case "people:update":
@@ -1630,6 +1648,7 @@ export function validateChannelArgs(channel: keyof ChannelMap, args: unknown[]):
       assertNonEmptyString(args[0], "slug");
       assertPlainObj(args[1], "patch");
       assertNonEmptyString(args[2], "etag");
+      if (channel === "people:update") assertOptionalNotes(args[1].notes);
       return;
 
     case "people:deleteImpact":
@@ -1668,6 +1687,13 @@ export function validateChannelArgs(channel: keyof ChannelMap, args: unknown[]):
       assertArgRange(channel, args, 0, 1);
       if (args[0] !== undefined) {
         assertDateString(args[0], "date");
+      }
+      return;
+
+    case "meta:answerClose":
+      assertArgRange(channel, args, 1);
+      if (typeof args[0] !== "boolean") {
+        throw new InTheLoopError("invalid", "close must be a boolean");
       }
       return;
 

@@ -420,7 +420,7 @@ export function validateObject(kind: ItemKind, obj: Record<string, unknown>, pat
   switch (kind) {
     case "config": checkConfig(c); break;
     case "schedule": checkSchedule(c); break;
-    case "person": checkSlugItem(c, fileOrDate, (x) => { x.string("role", { max: 120, singleLine: true }); x.color("color"); }, ["role", "color"]); break;
+    case "person": checkSlugItem(c, fileOrDate, (x) => { x.string("role", { max: 120, singleLine: true }); x.string("notes", { max: 20000 }); x.color("color"); }, ["role", "notes", "color"]); break;
     case "initiative": checkSlugItem(c, fileOrDate, (x) => { x.bool("active", { req: true }); x.string("description", { max: 500 }); x.color("color"); x.date("due"); }, ["active", "description", "color", "due"]); break;
     case "project": checkSlugItem(c, fileOrDate, (x) => { x.color("color"); }, ["color"]); break;
     case "task": checkTask(c, fileOrDate); break;

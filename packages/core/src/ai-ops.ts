@@ -6,6 +6,7 @@ import type {
   CreateTaskInput,
   QuickMoveAction,
   TaskListFilter,
+  UpdatePersonPatch,
   UpdateTaskPatch,
 } from "./ipc-contract.ts";
 import { queryAttentionSummary, queryWorkspaceContext } from "./query.ts";
@@ -15,6 +16,7 @@ import type { DataStore } from "./store.ts";
 import {
   InTheLoopError,
   type MarkdownDoc,
+  type Person,
   type Priority,
   type Task,
   type TaskStatus,
@@ -267,6 +269,15 @@ export async function appendTaskNoteText(
   const base = existing.exists ? existing.text.trimEnd() : "";
   const nextText = base.length > 0 ? `${base}\n\n${trimmed}\n` : `${trimmed}\n`;
   return service["tasks:note:save"](id, nextText, existing.exists ? existing.etag : undefined);
+}
+
+async function getPersonOrThrow(ctx: AiOpsContext, slug: string): Promise<WithEtag<Person>> {
+  const people = await ctx.service["people:list"]();
+  const found = people.find((p) => p.data.slug === slug);
+  if (!found) {
+    throw new InTheLoopError("not_found", `Person not found: ${slug}`);
+  }
+  return found;
 }
 
 export const AI_OPS: readonly AiOpDefinition[] = [
@@ -851,6 +862,7 @@ export const AI_OPS: readonly AiOpDefinition[] = [
         slug: { type: "string" },
         name: { type: "string" },
         role: { type: "string" },
+        notes: { type: "string", description: "Optional free-form Markdown notes about the person." },
         color: { type: "string" },
       },
       required: ["slug", "name"],
@@ -858,7 +870,98 @@ export const AI_OPS: readonly AiOpDefinition[] = [
     },
     handler: async (ctx, input) => {
       const raw = assertObjectInput(input);
+      if (raw.notes !== undefined && typeof raw.notes !== "string") {
+        throw new InTheLoopError("invalid", "notes must be a string");
+      }
       return ctx.service["people:create"](raw as unknown as CreatePersonInput);
+    },
+  },
+  {
+    name: "get_person",
+    access: "read",
+    description: "Get a single person by slug, including their Markdown notes (if any) and etag.",
+    rest: { method: "GET", path: "/v1/people/:slug" },
+    inputSchema: {
+      type: "object",
+      properties: { slug: { type: "string" } },
+      required: ["slug"],
+      additionalProperties: false,
+    },
+    handler: async (ctx, input) => {
+      const raw = assertObjectInput(input);
+      const slug = requireNonEmptyString(raw.slug, "slug");
+      return getPersonOrThrow(ctx, slug);
+    },
+  },
+  {
+    name: "update_person",
+    access: "write",
+    description:
+      "Partially update a person by slug. 'notes' replaces the person's whole Markdown notes (use append_person_notes to add without overwriting). Pass null for role or notes to clear them. Optional etag enforces optimistic concurrency.",
+    rest: { method: "PATCH", path: "/v1/people/:slug" },
+    inputSchema: {
+      type: "object",
+      properties: {
+        slug: { type: "string" },
+        etag: { type: "string" },
+        name: { type: "string" },
+        role: { type: ["string", "null"] },
+        notes: { type: ["string", "null"], description: "Markdown notes; null or blank clears them." },
+        color: { type: "string" },
+        archived: { type: "boolean" },
+      },
+      required: ["slug"],
+      additionalProperties: false,
+    },
+    handler: async (ctx, input) => {
+      const raw = assertObjectInput(input);
+      const slug = requireNonEmptyString(raw.slug, "slug");
+      const patch: Record<string, unknown> = {};
+      for (const key of ["name", "role", "notes", "color", "archived"]) {
+        if (!(key in raw)) continue;
+        const val = raw[key];
+        if (val === null) {
+          if (key !== "role" && key !== "notes") {
+            throw new InTheLoopError("invalid", `${key} cannot be null`);
+          }
+          patch[key] = undefined;
+          continue;
+        }
+        if (key === "archived" ? typeof val !== "boolean" : typeof val !== "string") {
+          throw new InTheLoopError("invalid", `${key} must be a ${key === "archived" ? "boolean" : "string"}`);
+        }
+        patch[key] = val;
+      }
+      const etag =
+        typeof raw.etag === "string" && raw.etag.length > 0
+          ? raw.etag
+          : (await getPersonOrThrow(ctx, slug)).etag;
+      return ctx.service["people:update"](slug, patch as UpdatePersonPatch, etag);
+    },
+  },
+  {
+    name: "append_person_notes",
+    access: "write",
+    description:
+      "Safely append Markdown to a person's notes (separated by a blank line) without overwriting what is already there.",
+    rest: { method: "POST", path: "/v1/people/:slug/notes/append" },
+    inputSchema: {
+      type: "object",
+      properties: {
+        slug: { type: "string" },
+        markdown: { type: "string" },
+      },
+      required: ["slug", "markdown"],
+      additionalProperties: false,
+    },
+    handler: async (ctx, input) => {
+      const raw = assertObjectInput(input);
+      const slug = requireNonEmptyString(raw.slug, "slug");
+      const trimmed = requireNonEmptyString(raw.markdown, "markdown").trim();
+      const existing = await getPersonOrThrow(ctx, slug);
+      const base = (existing.data.notes ?? "").trimEnd();
+      const next = base.length > 0 ? `${base}\n\n${trimmed}\n` : `${trimmed}\n`;
+      return ctx.service["people:update"](slug, { notes: next }, existing.etag);
     },
   },
   {

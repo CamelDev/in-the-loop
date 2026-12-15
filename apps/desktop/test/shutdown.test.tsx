@@ -177,6 +177,7 @@ function createMockApi(overrides?: {
       discardIntent: mock(async () => undefined),
       copyText: mock(async () => undefined),
       quit: overrides?.metaQuit ?? mock(async () => undefined),
+      answerClose: mock(async () => {}),
     },
     tasks: {
       list: mock(async () => [RISK_TASK]),

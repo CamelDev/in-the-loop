@@ -47,6 +47,7 @@ const api: InTheLoopApi = {
     discardIntent: (...args) => invoke("meta:discardIntent", ...args),
     copyText: (...args) => invoke("meta:copyText", ...args),
     quit: () => invoke("meta:quit"),
+    answerClose: (...args) => invoke("meta:answerClose", ...args),
   },
   tasks: {
     list: (...args) => invoke("tasks:list", ...args),

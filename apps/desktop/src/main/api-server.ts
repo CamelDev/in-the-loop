@@ -477,6 +477,37 @@ export class LocalApiServer {
         }
       }
 
+      const personNotesAppendMatch = /^\/v1\/people\/([^/]+)\/notes\/append$/.exec(pathname);
+      if (personNotesAppendMatch && method === "POST") {
+        const slug = decodeURIComponent(personNotesAppendMatch[1]);
+        const body = (await readJsonBody(req)) as Record<string, unknown>;
+        const result = await executeAiOp(ctx, "append_person_notes", { ...body, slug }, mode);
+        sendJson(res, 200, result);
+        return;
+      }
+
+      const personMatch = /^\/v1\/people\/([^/]+)$/.exec(pathname);
+      if (personMatch) {
+        const slug = decodeURIComponent(personMatch[1]);
+        if (method === "GET") {
+          const result = await executeAiOp(ctx, "get_person", { slug }, mode);
+          sendJson(res, 200, result);
+          return;
+        }
+        if (method === "PATCH") {
+          const body = (await readJsonBody(req)) as Record<string, unknown>;
+          const ifMatch = parseIfMatch(req);
+          const result = await executeAiOp(
+            ctx,
+            "update_person",
+            { ...body, slug, ...(ifMatch !== undefined ? { etag: ifMatch } : {}) },
+            mode,
+          );
+          sendJson(res, 200, result);
+          return;
+        }
+      }
+
       if (pathname === "/v1/projects") {
         if (method === "GET") {
           const includeArchived = parseBooleanParam(url.searchParams.get("includeArchived"));

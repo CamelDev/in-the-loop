@@ -2,6 +2,7 @@
   "color": "blue",
   "createdAt": "2026-10-01T09:00:00Z",
   "name": "Anna Meyer",
+  "notes": "# Harbour Café\n\n- Prefers email over calls\n- Opens at **07:00**, best to reach her before the rush\n",
   "role": "Harbour Café, client contact",
   "slug": "anna-m"
 }

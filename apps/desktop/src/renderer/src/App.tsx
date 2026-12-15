@@ -14,6 +14,7 @@ import { useAboutSignal, useMeta, useTheme } from "./api/queries";
 import { queryClient } from "./api/queryClient";
 import { useAppEvents } from "./api/useAppEvents";
 import { AboutDialog } from "./components/AboutDialog";
+import { CloseAppDialog } from "./components/CloseAppDialog";
 import { Layout } from "./components/Layout";
 import { NavigationHistoryProvider } from "./components/NavigationHistory";
 import { DayLogScreen } from "./screens/DayLogScreen";
@@ -78,12 +79,15 @@ export function AppRoutes() {
   }, [aboutSignal.data?.seq]);
 
   const aboutDialog = (
-    <AboutDialog
-      open={aboutOpen}
-      info={aboutSignal.data?.info ?? null}
-      schemaVersion={metaQuery.data?.config?.schemaVersion}
-      onClose={() => setAboutOpen(false)}
-    />
+    <>
+      <AboutDialog
+        open={aboutOpen}
+        info={aboutSignal.data?.info ?? null}
+        schemaVersion={metaQuery.data?.config?.schemaVersion}
+        onClose={() => setAboutOpen(false)}
+      />
+      <CloseAppDialog />
+    </>
   );
 
   if (metaQuery.isPending) {

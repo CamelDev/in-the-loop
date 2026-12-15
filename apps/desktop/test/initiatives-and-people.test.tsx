@@ -175,6 +175,7 @@ function createMockApi(overrides?: {
       discardIntent: mock(async () => undefined),
       copyText: mock(async () => undefined),
       quit: mock(async () => undefined),
+      answerClose: mock(async () => {}),
     },
     tasks: {
       list: overrides?.listTasks ?? mock(async () => [{ data: OPEN_TASK, etag: "task-etag-1" }]),
@@ -1307,6 +1308,94 @@ describe("PeopleScreen", () => {
     await waitFor(() => {
       expect(annaRow.querySelector(".av-teal")).toBeTruthy();
     });
+  });
+});
+
+describe("Person notes", () => {
+  test("shows saved notes as rendered Markdown, and edits are saved through people.update", async () => {
+    const peopleState: WithEtag<Person>[] = [
+      { data: { ...ANNA_M, notes: "# Café\n\n- likes **email**" }, etag: "p-anna" },
+    ];
+    const updatePersonMock = mock(
+      async (slug: string, patch: UpdatePersonPatch, etag: string): Promise<WithEtag<Person>> => {
+        const updated: Person = { ...peopleState[0].data, slug, ...patch };
+        if (patch.notes === undefined) delete updated.notes;
+        peopleState[0] = { data: updated, etag: `${etag}-next` };
+        return peopleState[0];
+      },
+    );
+    (window as unknown as { intheloop: InTheLoopApi }).intheloop = createMockApi({
+      listPeople: mock(async () => [...peopleState]),
+      updatePerson: updatePersonMock,
+    });
+
+    const client = createAppQueryClient();
+    render(
+      <QueryClientProvider client={client}>
+        <MemoryRouter initialEntries={["/people"]}>
+          <Routes>
+            <Route path="/people" element={<PeopleScreen />} />
+          </Routes>
+        </MemoryRouter>
+      </QueryClientProvider>,
+    );
+
+    const annaRow = (await screen.findByText("Anna Meyer")).closest(".person-row") as HTMLElement;
+    fireEvent.click(within(annaRow).getByRole("button", { name: "Edit" }));
+    const dialog = screen.getByRole("dialog", { name: "Edit person" });
+
+    // Existing notes open in preview, rendered as Markdown.
+    const preview = within(dialog).getByLabelText("Notes preview");
+    expect(preview.querySelector("h1")?.textContent).toBe("Café");
+    expect(preview.querySelector("strong")?.textContent).toBe("email");
+
+    fireEvent.click(within(dialog).getByRole("button", { name: "Edit", pressed: false }));
+    const box = within(dialog).getByLabelText("Notes") as HTMLTextAreaElement;
+    expect(box.value).toBe("# Café\n\n- likes **email**");
+    fireEvent.change(box, { target: { value: "Call after 10" } });
+    fireEvent.click(within(dialog).getByRole("button", { name: "Save" }));
+
+    await waitFor(() => {
+      expect(updatePersonMock.mock.calls.length).toBe(1);
+    });
+    expect(updatePersonMock.mock.calls[0][1]).toEqual({
+      name: "Anna Meyer",
+      role: "Operations",
+      notes: "Call after 10",
+    });
+  });
+
+  test("clearing the notes sends no notes value", async () => {
+    const updatePersonMock = mock(
+      async (slug: string, _patch: UpdatePersonPatch, etag: string): Promise<WithEtag<Person>> => ({
+        data: { ...ANNA_M, slug },
+        etag: `${etag}-next`,
+      }),
+    );
+    (window as unknown as { intheloop: InTheLoopApi }).intheloop = createMockApi({
+      listPeople: mock(async () => [{ data: { ...ANNA_M, notes: "old" }, etag: "p-anna" }]),
+      updatePerson: updatePersonMock,
+    });
+    const client = createAppQueryClient();
+    render(
+      <QueryClientProvider client={client}>
+        <MemoryRouter initialEntries={["/people"]}>
+          <Routes>
+            <Route path="/people" element={<PeopleScreen />} />
+          </Routes>
+        </MemoryRouter>
+      </QueryClientProvider>,
+    );
+    const annaRow = (await screen.findByText("Anna Meyer")).closest(".person-row") as HTMLElement;
+    fireEvent.click(within(annaRow).getByRole("button", { name: "Edit" }));
+    const dialog = screen.getByRole("dialog", { name: "Edit person" });
+    fireEvent.click(within(dialog).getByRole("button", { name: "Edit", pressed: false }));
+    fireEvent.change(within(dialog).getByLabelText("Notes"), { target: { value: "  " } });
+    fireEvent.click(within(dialog).getByRole("button", { name: "Save" }));
+    await waitFor(() => {
+      expect(updatePersonMock.mock.calls.length).toBe(1);
+    });
+    expect("notes" in updatePersonMock.mock.calls[0][1] && updatePersonMock.mock.calls[0][1].notes !== undefined).toBe(false);
   });
 });
 

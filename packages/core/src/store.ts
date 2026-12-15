@@ -77,7 +77,7 @@ type Obj = Record<string, unknown>;
 const KNOWN_KEYS: Record<ItemKind, Set<string>> = {
   config: new Set(["schemaVersion", "timezone", "displayName"]),
   schedule: new Set(["blocks", "focusTimer", "notifications", "workdays"]),
-  person: new Set(["slug", "name", "createdAt", "archived", "role"]),
+  person: new Set(["slug", "name", "createdAt", "archived", "role", "notes"]),
   initiative: new Set(["slug", "name", "createdAt", "archived", "description", "due"]),
   project: new Set(["slug", "name", "createdAt", "archived", "color"]),
   task: new Set([
