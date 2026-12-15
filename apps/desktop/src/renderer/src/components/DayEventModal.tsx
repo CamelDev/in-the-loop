@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import type { MarkdownDoc } from "../api/types";
 import { queryKeys, useDayLog, useMeta } from "../api/queries";
-import { formatLongDate } from "../utils/date";
+import { formatLongDate, isValidCalendarDate } from "../utils/date";
 import { renderSafeMarkdown } from "../utils/markdown";
 import { DayLogEditor } from "./DayLogEditor";
 
@@ -18,15 +18,24 @@ export interface DayEventModalProps {
 export function DayEventModal({ open, date, onClose }: DayEventModalProps) {
   const queryClient = useQueryClient();
   const metaQuery = useMeta();
-  const readOnly = Boolean(metaQuery.data?.readOnly);
+  const dataReadOnly = Boolean(metaQuery.data?.readOnly);
+
+  // The picker lets you browse other days; anything but the opened day is preview-only.
+  const [pickedDate, setPickedDate] = useState(date);
+  useEffect(() => {
+    setPickedDate(date);
+  }, [open, date]);
+  const viewDate = pickedDate;
+  const otherDay = viewDate !== date;
+  const readOnly = dataReadOnly || otherDay;
 
   // Always open the editor; fall back to read-only view only when the data folder is read-only.
-  const mode = readOnly ? "view" : "edit";
+  const mode = dataReadOnly ? "view" : "edit";
   const requestCloseRef = useRef<() => void>(onClose);
   requestCloseRef.current = onClose;
 
   // ---------- Day log state ----------
-  const dayLogQuery = useDayLog(date, { enabled: open });
+  const dayLogQuery = useDayLog(viewDate, { enabled: open });
   const [dumpDraft, setDumpDraft] = useState("");
   const [dumpConflict, setDumpConflict] = useState<MarkdownDoc | null>(null);
   const saveDumpRef = useRef<(() => Promise<MarkdownDoc | null>) | null>(null);
@@ -34,13 +43,13 @@ export function DayEventModal({ open, date, onClose }: DayEventModalProps) {
   useEffect(() => {
     if (!open) return;
     setDumpConflict(null);
-  }, [open, date]);
+  }, [open, viewDate]);
 
   // Sync loaded day log data
   useEffect(() => {
     if (!open || !dayLogQuery.data) return;
     setDumpDraft(dayLogQuery.data.text);
-  }, [open, date, dayLogQuery.data]);
+  }, [open, viewDate, dayLogQuery.data]);
 
   // Escape to close (yield when a nested task detail dialog is open on top)
   useEffect(() => {
@@ -68,19 +77,29 @@ export function DayEventModal({ open, date, onClose }: DayEventModalProps) {
       }}
     >
       <div
-        className="modal-dialog day-event-modal"
+        className={`modal-dialog day-event-modal${otherDay ? " day-event-modal-other" : ""}`}
         role="dialog"
         aria-modal="true"
         aria-labelledby="day-event-modal-title"
       >
         <div className="day-event-modal-head">
           <div>
-            <h2 id="day-event-modal-title">Day log · {formatLongDate(date)}</h2>
+            <h2 id="day-event-modal-title">Day log · {formatLongDate(viewDate)}</h2>
             <p className="muted small" style={{ margin: "2px 0 0" }}>
               End-of-day routine note · Breadcrumbs &amp; thoughts
             </p>
           </div>
           <div className="day-event-modal-head-actions">
+            <input
+              type="date"
+              className="input sm day-event-date-picker"
+              aria-label="Day log date"
+              value={viewDate}
+              onChange={(e) => {
+                const next = e.target.value;
+                if (next && isValidCalendarDate(next)) setPickedDate(next);
+              }}
+            />
             <button
               type="button"
               className="btn sm"
@@ -105,20 +124,21 @@ export function DayEventModal({ open, date, onClose }: DayEventModalProps) {
                   />
                 ) : (
                   <p className="muted">
-                    No day log written for {formatLongDate(date)} yet. Switch to{" "}
+                    No day log written for {formatLongDate(viewDate)} yet. Switch to{" "}
                     <strong>Edit</strong> to start one.
                   </p>
                 )}
               </div>
             ) : (
               <DayLogEditor
-                date={date}
+                date={viewDate}
+                previewOnly={otherDay}
                 initialData={dayLogQuery.data}
                 draft={dumpDraft}
                 onDraftChange={setDumpDraft}
                 onSavedDoc={(saved) => {
                   setDumpConflict(null);
-                  queryClient.setQueryData(queryKeys.dayLogDay(date), {
+                  queryClient.setQueryData(queryKeys.dayLogDay(viewDate), {
                     ...dayLogQuery.data,
                     exists: saved.exists,
                     text: saved.text,
@@ -133,17 +153,17 @@ export function DayEventModal({ open, date, onClose }: DayEventModalProps) {
                   if (!dumpConflict) return;
                   setDumpDraft(dumpConflict.text);
                   setDumpConflict(null);
-                  void queryClient.invalidateQueries({ queryKey: queryKeys.dayLogDay(date) });
+                  void queryClient.invalidateQueries({ queryKey: queryKeys.dayLogDay(viewDate) });
                 }}
                 onResolveKeepMine={async () => {
                   if (!dumpConflict) return;
                   const saved = await window.intheloop.dayLog.save(
-                    date,
+                    viewDate,
                     dumpDraft,
                     dumpConflict.etag,
                   );
                   setDumpConflict(null);
-                  queryClient.setQueryData(queryKeys.dayLogDay(date), {
+                  queryClient.setQueryData(queryKeys.dayLogDay(viewDate), {
                     ...dayLogQuery.data,
                     exists: saved.exists,
                     text: saved.text,

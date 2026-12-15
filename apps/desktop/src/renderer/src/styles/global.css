@@ -5212,6 +5212,18 @@ main.recurring-main {
   color: var(--ink);
 }
 
+.day-event-modal-other .day-event-modal-head h2 {
+  color: var(--danger-ink);
+}
+
+.day-event-modal-other .editor-card {
+  border: 1px solid var(--danger-border);
+}
+
+.day-event-date-picker {
+  width: auto;
+}
+
 .day-event-modal-head-actions {
   display: flex;
   align-items: center;

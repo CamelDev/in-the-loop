@@ -219,6 +219,29 @@ describe("TimelineScreen", () => {
     expect(within(dumpDialog).queryByRole("button", { name: /Task candidate/i })).toBeNull();
   });
 
+  test("Day log modal date picker: another date shows a red title and border and is preview-only", async () => {
+    installMockApi();
+    renderTimeline();
+    fireEvent.click(await screen.findByRole("button", { name: "Day log for 2026-11-24 (saved)" }));
+    const dialog = await screen.findByRole("dialog");
+    await within(dialog).findByLabelText("Day log markdown");
+
+    const picker = within(dialog).getByLabelText("Day log date") as HTMLInputElement;
+    expect(picker.value).toBe("2026-11-24");
+    expect(dialog.className).not.toContain("day-event-modal-other");
+
+    fireEvent.change(picker, { target: { value: "2026-11-20" } });
+    expect(await within(dialog).findByText(/Day log · Friday 20 November/)).toBeTruthy();
+    expect(dialog.className).toContain("day-event-modal-other");
+    const editBtn = (await within(dialog).findByRole("button", { name: "Edit" })) as HTMLButtonElement;
+    expect(editBtn.disabled).toBe(true);
+    expect(within(dialog).queryByLabelText("Day log markdown")).toBeNull();
+
+    fireEvent.change(picker, { target: { value: "2026-11-24" } });
+    expect(dialog.className).not.toContain("day-event-modal-other");
+    expect(await within(dialog).findByLabelText("Day log markdown")).toBeTruthy();
+  });
+
   test("shows initiative task count on the right, priority symbol on the left of tasks, and sorts by priority, due date, then title", async () => {
     const unsortedTasks: WithEtag<Task>[] = [
       {

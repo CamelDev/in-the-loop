@@ -35,6 +35,8 @@ export interface DayLogEditorProps {
   saveRef?: MutableRefObject<(() => Promise<MarkdownDoc | null>) | null>;
   onDirtyChange?: (dirty: boolean) => void;
   readOnly?: boolean;
+  /** Forces Preview and disables Edit (e.g. when browsing another day). */
+  previewOnly?: boolean;
   people?: readonly Person[];
 }
 
@@ -63,13 +65,14 @@ export function DayLogEditor({
   saveRef,
   onDirtyChange,
   readOnly: readOnlyProp,
+  previewOnly = false,
   people: peopleProp,
 }: DayLogEditorProps) {
   const editorId = useId();
   const metaQuery = useMeta();
   const peopleQuery = usePeople({ enabled: peopleProp === undefined });
 
-  const readOnly = readOnlyProp ?? Boolean(metaQuery.data?.readOnly);
+  const readOnly = previewOnly || (readOnlyProp ?? Boolean(metaQuery.data?.readOnly));
   const activePeople = useMemo(
     () =>
       peopleProp ??
@@ -77,7 +80,8 @@ export function DayLogEditor({
     [peopleProp, peopleQuery.data],
   );
 
-  const [mode, setMode] = useState<EditorMode>("edit");
+  const [modeState, setMode] = useState<EditorMode>("edit");
+  const mode: EditorMode = previewOnly ? "preview" : modeState;
   const [saving, setSaving] = useState(false);
   const [resolvingConflict, setResolvingConflict] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
@@ -281,6 +285,7 @@ export function DayLogEditor({
             type="button"
             className={`seg-btn${mode === "edit" ? " on" : ""}`}
             aria-pressed={mode === "edit"}
+            disabled={previewOnly}
             onClick={() => setMode("edit")}
           >
             Edit
