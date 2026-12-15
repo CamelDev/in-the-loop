@@ -213,6 +213,7 @@ describe("TimelineScreen", () => {
     const dumpDialog = await screen.findByRole("dialog");
     expect(within(dumpDialog).getByText(/Day log · Tuesday 24 November/)).toBeTruthy();
 
+    fireEvent.click(await within(dumpDialog).findByRole("button", { name: "Edit" }));
     await within(dumpDialog).findByLabelText("Day log markdown");
     expect(within(dumpDialog).queryByText(/Transform notes to tasks/i)).toBeNull();
     expect(within(dumpDialog).queryByRole("button", { name: /Promote/i })).toBeNull();
@@ -224,6 +225,7 @@ describe("TimelineScreen", () => {
     renderTimeline();
     fireEvent.click(await screen.findByRole("button", { name: "Day log for 2026-11-24 (saved)" }));
     const dialog = await screen.findByRole("dialog");
+    fireEvent.click(await within(dialog).findByRole("button", { name: "Edit" }));
     await within(dialog).findByLabelText("Day log markdown");
 
     const picker = within(dialog).getByLabelText("Day log date") as HTMLInputElement;
@@ -239,7 +241,7 @@ describe("TimelineScreen", () => {
 
     fireEvent.change(picker, { target: { value: "2026-11-24" } });
     expect(dialog.className).not.toContain("day-event-modal-other");
-    expect(await within(dialog).findByLabelText("Day log markdown")).toBeTruthy();
+    expect((await within(dialog).findByRole("button", { name: "Edit" }) as HTMLButtonElement).disabled).toBe(false);
   });
 
   test("shows initiative task count on the right, priority symbol on the left of tasks, and sorts by priority, due date, then title", async () => {

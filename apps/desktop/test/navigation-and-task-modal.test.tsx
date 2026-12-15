@@ -354,6 +354,7 @@ describe("Task detail modal dialog over background screen", () => {
     expect(screen.getByRole("dialog", { name: "Review timeline milestones" })).toBeTruthy();
 
     // Editing notes and pressing Esc immediately flushes the save and closes the modal
+    fireEvent.click(screen.getByRole("button", { name: "Edit" }));
     const noteArea = screen.getByLabelText("Task notes") as HTMLTextAreaElement;
     fireEvent.change(noteArea, { target: { value: "Updated notes before Esc" } });
     fireEvent.keyDown(window, { key: "Escape" });

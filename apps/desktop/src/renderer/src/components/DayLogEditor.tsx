@@ -80,7 +80,7 @@ export function DayLogEditor({
     [peopleProp, peopleQuery.data],
   );
 
-  const [modeState, setMode] = useState<EditorMode>("edit");
+  const [modeState, setMode] = useState<EditorMode>("preview");
   const mode: EditorMode = previewOnly ? "preview" : modeState;
   const [saving, setSaving] = useState(false);
   const [resolvingConflict, setResolvingConflict] = useState(false);
@@ -283,20 +283,20 @@ export function DayLogEditor({
         <div className="seg" role="group" aria-label="Editor view">
           <button
             type="button"
-            className={`seg-btn${mode === "edit" ? " on" : ""}`}
-            aria-pressed={mode === "edit"}
-            disabled={previewOnly}
-            onClick={() => setMode("edit")}
-          >
-            Edit
-          </button>
-          <button
-            type="button"
             className={`seg-btn${mode === "preview" ? " on" : ""}`}
             aria-pressed={mode === "preview"}
             onClick={() => setMode("preview")}
           >
             Preview
+          </button>
+          <button
+            type="button"
+            className={`seg-btn${mode === "edit" ? " on" : mode === "preview" ? " cta" : ""}`}
+            aria-pressed={mode === "edit"}
+            disabled={previewOnly}
+            onClick={() => setMode("edit")}
+          >
+            Edit
           </button>
         </div>
 

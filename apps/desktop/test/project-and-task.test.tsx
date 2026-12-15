@@ -819,6 +819,10 @@ describe("TaskDetailScreen", () => {
 
     renderTaskRoute();
 
+    // Preview is the default and shows no Markdown hint; Edit shows it.
+    expect(screen.queryByText(/Line breaks are kept/)).toBeNull();
+    fireEvent.click(await screen.findByRole("button", { name: "Edit" }));
+    expect(screen.getByText(/Line breaks are kept/)).toBeTruthy();
     const textarea = (await screen.findByLabelText("Task notes")) as HTMLTextAreaElement;
     expect(textarea.value).toBe("Initial notes");
 

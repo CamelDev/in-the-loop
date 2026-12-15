@@ -60,7 +60,7 @@ export function PeopleScreen() {
   const [editName, setEditName] = useState("");
   const [editRole, setEditRole] = useState("");
   const [editNotes, setEditNotes] = useState("");
-  const [notesMode, setNotesMode] = useState<"edit" | "preview">("edit");
+  const [notesMode, setNotesMode] = useState<"edit" | "preview">("preview");
   const [editColor, setEditColor] = useState<ProjectColor | "">("");
   const [editError, setEditError] = useState<string | null>(null);
   const [editConflict, setEditConflict] = useState<PersonConflictState | null>(null);
@@ -117,7 +117,7 @@ export function PeopleScreen() {
     setEditName(selectedEntry.data.name);
     setEditRole(selectedEntry.data.role ?? "");
     setEditNotes(selectedEntry.data.notes ?? "");
-    setNotesMode(selectedEntry.data.notes?.trim() ? "preview" : "edit");
+    setNotesMode("preview");
     setEditColor(selectedEntry.data.color ?? "");
     setEditError(null);
     setEditConflict(null);
@@ -618,19 +618,19 @@ export function PeopleScreen() {
                   <div className="seg" role="group" aria-label="Notes view">
                     <button
                       type="button"
-                      className={`seg-btn${notesMode === "edit" ? " on" : ""}`}
-                      aria-pressed={notesMode === "edit"}
-                      onClick={() => setNotesMode("edit")}
-                    >
-                      Edit
-                    </button>
-                    <button
-                      type="button"
                       className={`seg-btn${notesMode === "preview" ? " on" : ""}`}
                       aria-pressed={notesMode === "preview"}
                       onClick={() => setNotesMode("preview")}
                     >
                       Preview
+                    </button>
+                    <button
+                      type="button"
+                      className={`seg-btn${notesMode === "edit" ? " on" : notesMode === "preview" ? " cta" : ""}`}
+                      aria-pressed={notesMode === "edit"}
+                      onClick={() => setNotesMode("edit")}
+                    >
+                      Edit
                     </button>
                   </div>
                 </div>

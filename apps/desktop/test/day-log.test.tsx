@@ -385,6 +385,12 @@ describe("daylogText pure helpers", () => {
   });
 });
 
+/** The editor opens in Preview; switch to Edit and return the textarea. */
+async function openEditor() {
+  fireEvent.click(await screen.findByRole("button", { name: "Edit" }));
+  return screen.findByLabelText("Day log markdown");
+}
+
 describe("DayLogScreen", () => {
   test("missing date shows template without calling save on mount; typing saves and Preview renders sanitized Markdown", async () => {
     const saveDayLog = mock(
@@ -398,7 +404,7 @@ describe("DayLogScreen", () => {
     window.intheloop = createMockApi({ saveDayLog });
     renderDayLogRoute("/day-log/2026-11-26");
 
-    const textarea = (await screen.findByLabelText("Day log markdown")) as HTMLTextAreaElement;
+    const textarea = (await openEditor()) as HTMLTextAreaElement;
     expect(textarea.value).toBe(dayLogTemplate("2026-11-26"));
     expect(screen.getByRole("status").textContent).toBe("Draft");
     expect(saveDayLog.mock.calls.length).toBe(0);
@@ -434,7 +440,7 @@ describe("DayLogScreen", () => {
     window.intheloop = createMockApi();
     renderDayLogRoute("/day-log");
 
-    const textarea = (await screen.findByLabelText("Day log markdown")) as HTMLTextAreaElement;
+    const textarea = (await openEditor()) as HTMLTextAreaElement;
 
     fireEvent.click(screen.getByRole("button", { name: "+ Breadcrumb" }));
     expect(textarea.value).toContain("## Breadcrumbs for next day\n- \n- ");
@@ -487,7 +493,7 @@ describe("DayLogScreen", () => {
 
     renderDayLogRoute("/day-log");
 
-    const textarea = (await screen.findByLabelText("Day log markdown")) as HTMLTextAreaElement;
+    const textarea = (await openEditor()) as HTMLTextAreaElement;
     fireEvent.change(textarea, { target: { value: userDraft } });
     fireEvent.keyDown(window, { key: "s", ctrlKey: true });
 
@@ -532,7 +538,7 @@ describe("DayLogScreen", () => {
     window.intheloop = createMockApi({ saveDayLog });
     renderDayLogRoute("/day-log");
 
-    const textarea = (await screen.findByLabelText("Day log markdown")) as HTMLTextAreaElement;
+    const textarea = (await openEditor()) as HTMLTextAreaElement;
     const edited = `${textarea.value}\n- [ ] New unsaved item`;
     fireEvent.change(textarea, { target: { value: edited } });
 
@@ -600,7 +606,7 @@ describe("DayLogEditor", () => {
       </QueryClientProvider>,
     );
 
-    const textarea = (await screen.findByLabelText("Day log markdown")) as HTMLTextAreaElement;
+    const textarea = (await openEditor()) as HTMLTextAreaElement;
     expect(windowCloseBlocked()).toBe(false);
 
     fireEvent.change(textarea, { target: { value: `${textarea.value}- [ ] Unsaved item\n` } });

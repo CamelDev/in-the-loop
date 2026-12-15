@@ -168,7 +168,8 @@ function TaskDetailView({ id, modal = false, onClose }: TaskDetailViewProps) {
   const meta = metaQuery.data;
   const readOnly = Boolean(meta?.readOnly);
   const today = clockQuery.data?.today ?? meta?.today;
-  const nextDay = clockQuery.data?.nextWorkday ?? (today ? addDays(today, 1) : undefined);
+  const nextDay =
+    clockQuery.data?.nextWorkday ?? (today ? addDays(today, 1) : undefined);
   const timezone = meta?.config?.timezone;
 
   const taskEntry = taskQuery.data;
@@ -182,7 +183,7 @@ function TaskDetailView({ id, modal = false, onClose }: TaskDetailViewProps) {
   );
   const [taskError, setTaskError] = useState<string | null>(null);
 
-  const [noteMode, setNoteMode] = useState<NoteMode>("edit");
+  const [noteMode, setNoteMode] = useState<NoteMode>("preview");
   const [noteDraft, setNoteDraft] = useState("");
   const [noteEtag, setNoteEtag] = useState<string | undefined>(undefined);
   const [noteStatus, setNoteStatus] = useState<NoteStatus>("Saved");
@@ -217,7 +218,7 @@ function TaskDetailView({ id, modal = false, onClose }: TaskDetailViewProps) {
     setTitleDraft("");
     setTaskConflict(null);
     setTaskError(null);
-    setNoteMode("edit");
+    setNoteMode("preview");
     setNoteDraft("");
     setNoteEtag(undefined);
     setNoteStatus("Saved");
@@ -1006,8 +1007,7 @@ function TaskDetailView({ id, modal = false, onClose }: TaskDetailViewProps) {
               <DependencyBadge task={task} tasksById={allTasksById} />
               {task.source?.kind === "day_log" && (
                 <span className="muted small">
-                  Created from day log,{" "}
-                  {formatShortDayDate(task.source.date)}
+                  Created from day log, {formatShortDayDate(task.source.date)}
                 </span>
               )}
             </div>
@@ -1058,19 +1058,19 @@ function TaskDetailView({ id, modal = false, onClose }: TaskDetailViewProps) {
                 <div className="seg" role="group" aria-label="Notes view">
                   <button
                     type="button"
-                    className={`seg-btn${noteMode === "edit" ? " on" : ""}`}
-                    aria-pressed={noteMode === "edit"}
-                    onClick={() => setNoteMode("edit")}
-                  >
-                    Edit
-                  </button>
-                  <button
-                    type="button"
                     className={`seg-btn${noteMode === "preview" ? " on" : ""}`}
                     aria-pressed={noteMode === "preview"}
                     onClick={() => setNoteMode("preview")}
                   >
                     Preview
+                  </button>
+                  <button
+                    type="button"
+                    className={`seg-btn${noteMode === "edit" ? " on" : noteMode === "preview" ? " cta" : ""}`}
+                    aria-pressed={noteMode === "edit"}
+                    onClick={() => setNoteMode("edit")}
+                  >
+                    Edit
                   </button>
                 </div>
               </div>
@@ -1136,12 +1136,14 @@ function TaskDetailView({ id, modal = false, onClose }: TaskDetailViewProps) {
                 <span className="mono">tasks/{task.id}.md</span>
                 <span>{noteStatus}</span>
               </div>
-              <p className="muted small" style={{ margin: 0 }}>
-                Markdown: <code>**bold**</code>, <code>*italic*</code>,{" "}
-                <code># Heading</code>, <code>- list item</code>,{" "}
-                <code>[text](https://…)</code>. Line breaks are kept; raw HTML
-                is ignored.
-              </p>
+              {noteMode === "edit" && (
+                <p className="muted small" style={{ margin: 0 }}>
+                  Markdown: <code>**bold**</code>, <code>*italic*</code>,{" "}
+                  <code># Heading</code>, <code>- list item</code>,{" "}
+                  <code>[text](https://…)</code>. Line breaks are kept; raw HTML
+                  is ignored.
+                </p>
+              )}
             </div>
           )}
 
@@ -1761,7 +1763,14 @@ function TaskDetailView({ id, modal = false, onClose }: TaskDetailViewProps) {
                   disabled={readOnly || updateMutation.isPending}
                   onClick={() => applyUpdate({ risk: !task.risk })}
                 >
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false">
+                  <svg
+                    width="16"
+                    height="16"
+                    viewBox="0 0 24 24"
+                    fill="currentColor"
+                    aria-hidden="true"
+                    focusable="false"
+                  >
                     <path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z" />
                   </svg>
                   <span>Risk</span>
@@ -1771,9 +1780,21 @@ function TaskDetailView({ id, modal = false, onClose }: TaskDetailViewProps) {
                   aria-pressed={Boolean(task.blocked)}
                   className={`flag-btn flag-blocked${task.blocked ? " on" : ""}`}
                   disabled={readOnly || updateMutation.isPending}
-                  onClick={() => applyUpdate({ blocked: task.blocked ? undefined : true })}
+                  onClick={() =>
+                    applyUpdate({ blocked: task.blocked ? undefined : true })
+                  }
                 >
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true" focusable="false">
+                  <svg
+                    width="16"
+                    height="16"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2.2"
+                    strokeLinecap="round"
+                    aria-hidden="true"
+                    focusable="false"
+                  >
                     <circle cx="12" cy="12" r="9" />
                     <path d="M5.6 5.6l12.8 12.8" />
                   </svg>
@@ -1998,7 +2019,6 @@ function TaskDetailView({ id, modal = false, onClose }: TaskDetailViewProps) {
                   </button>
                 </div>
               )}
-
             </div>
           </aside>
         )}
