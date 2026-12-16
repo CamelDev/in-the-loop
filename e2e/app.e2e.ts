@@ -194,7 +194,7 @@ test.describe("InTheLoop Desktop E2E", () => {
       await expect(page).toHaveURL(/#\/tasks\/t-/);
       const taskModal = page.getByRole("dialog");
       await expect(taskModal).toBeVisible();
-      await expect(taskModal.getByRole("heading", { level: 1 })).toBeAttached();
+      await expect(taskModal.getByRole("heading", { level: 1 }).first()).toBeAttached();
       await taskModal.getByRole("button", { name: "Close task dialog" }).click();
       await expect(taskModal).toHaveCount(0);
 
@@ -231,10 +231,12 @@ test.describe("InTheLoop Desktop E2E", () => {
       await page.getByRole("button", { name: "Run scheduler now" }).click();
       await expect(page.locator(".recurring-status")).toBeVisible();
 
-      // 6. Navigate to Day log (#/day-log/2026-11-24), verify the editor renders and there is no promote panel
+      // 6. Navigate to Day log (#/day-log/2026-11-24), verify Preview default, switch to Edit, and verify there is no promote panel
       await navigateHash(page, "#/day-log/2026-11-24");
       await expect(page.getByRole("heading", { level: 1, name: "Day log" })).toBeVisible();
       await expect(page.getByText("24 November")).toBeVisible();
+      await expect(page.locator(".day-log-preview")).toBeVisible();
+      await page.getByRole("button", { name: "Edit", exact: true }).click();
       await expect(page.getByLabel("Day log markdown")).toBeVisible();
       await expect(page.getByRole("heading", { name: /Task candidates/i })).toHaveCount(0);
 
@@ -261,7 +263,8 @@ test.describe("InTheLoop Desktop E2E", () => {
       await dialog.getByRole("button", { name: "Next: Day log" }).click();
       await expect(dialog.getByText("Step 2 of 3")).toBeVisible();
 
-      // Write a breadcrumb so Step 2 saves cleanly with breadcrumbs: true
+      // Switch DayLogEditor from Preview to Edit and write a breadcrumb so Step 2 saves cleanly with breadcrumbs: true
+      await dialog.getByRole("button", { name: "Edit", exact: true }).click();
       const bdTextarea = dialog.locator("textarea").first();
       await expect(bdTextarea).toBeVisible();
       await bdTextarea.fill("## Breadcrumbs\n- Continue E2E follow-up tomorrow\n");
@@ -373,9 +376,11 @@ test.describe("InTheLoop Desktop E2E", () => {
           // Wait briefly for route queries to settle
           if (route.startsWith("#/tasks/")) {
             await expect(page.getByRole("dialog")).toBeVisible({ timeout: 10_000 });
-            await expect(page.getByRole("dialog").locator("h1")).toBeAttached({ timeout: 10_000 });
+            await expect(page.getByRole("dialog").locator("h1").first()).toBeAttached({
+              timeout: 10_000,
+            });
           } else {
-            await expect(page.locator("main h1")).toBeVisible({ timeout: 10_000 });
+            await expect(page.locator("main h1").first()).toBeVisible({ timeout: 10_000 });
             if (route === "#/") {
               await expect(
                 page.getByRole("link", { name: "Fix rounding bug in applyCoupon" }),
