@@ -185,7 +185,6 @@ export function ShutdownDialog({ open, onClose, pickAnimation }: ShutdownDialogP
   const [draft, setDraft] = useState("");
   const [conflictDoc, setConflictDoc] = useState<MarkdownDoc | null>(null);
   const [isDirty, setIsDirty] = useState(false);
-  const [breadcrumbWarned, setBreadcrumbWarned] = useState(false);
 
   const dialogRef = useRef<HTMLDivElement | null>(null);
   const previousFocusRef = useRef<HTMLElement | null>(null);
@@ -216,7 +215,6 @@ export function ShutdownDialog({ open, onClose, pickAnimation }: ShutdownDialogP
       setStepInitialized(false);
       setActionError(null);
       setInlineNote(null);
-      setBreadcrumbWarned(false);
       setCelebration(null);
       return;
     }
@@ -302,13 +300,6 @@ export function ShutdownDialog({ open, onClose, pickAnimation }: ShutdownDialogP
     });
     setDraft(data.text);
   }, [open, activeDate, dayLogQuery.data]);
-
-  // Clear breadcrumb warning if user adds a breadcrumb
-  useEffect(() => {
-    if (breadcrumbWarned && hasBreadcrumbsInMarkdown(draft)) {
-      setBreadcrumbWarned(false);
-    }
-  }, [breadcrumbWarned, draft]);
 
   const updateShutdownCache = useCallback(
     (next: ShutdownStateResult) => {
@@ -541,12 +532,7 @@ export function ShutdownDialog({ open, onClose, pickAnimation }: ShutdownDialogP
       await saveRef.current?.();
     }
     const hasBreadcrumbs = hasBreadcrumbsInMarkdown(draft);
-    if (!hasBreadcrumbs && !breadcrumbWarned) {
-      setBreadcrumbWarned(true);
-      return;
-    }
     if (readOnly) {
-      setBreadcrumbWarned(false);
       setActiveStep(3);
       return;
     }
@@ -557,7 +543,6 @@ export function ShutdownDialog({ open, onClose, pickAnimation }: ShutdownDialogP
         checklist: { dayLog: hasContent, breadcrumbs: hasBreadcrumbs },
       });
       updateShutdownCache(next);
-      setBreadcrumbWarned(false);
       setActiveStep(3);
     } catch (err) {
       setActionError(formatErrorMessage(err));
@@ -1017,11 +1002,6 @@ export function ShutdownDialog({ open, onClose, pickAnimation }: ShutdownDialogP
                   <p className="sd-lead">
                     Capture loose thoughts and leave breadcrumbs for the next day&apos;s start.
                   </p>
-                  {breadcrumbWarned && (
-                    <div className="warn" role="status">
-                      No breadcrumbs yet. Next day starts cold.
-                    </div>
-                  )}
                   {dayLogQuery.isLoading || !editorInitialData || !activeDate ? (
                     <p className="muted">Loading day log…</p>
                   ) : (
@@ -1067,7 +1047,6 @@ export function ShutdownDialog({ open, onClose, pickAnimation }: ShutdownDialogP
                 disabled={activeStep === 1 || actionBusy}
                 onClick={() => {
                   setActionError(null);
-                  setBreadcrumbWarned(false);
                   setActiveStep((prev) => (prev > 1 ? ((prev - 1) as ShutdownStep) : prev));
                 }}
               >
@@ -1092,7 +1071,7 @@ export function ShutdownDialog({ open, onClose, pickAnimation }: ShutdownDialogP
                   disabled={actionBusy || Boolean(conflictDoc)}
                   onClick={() => void handleStep2Next()}
                 >
-                  {breadcrumbWarned ? "Continue anyway" : "Next: Shut down"}
+                  Next: Shut down
                 </button>
               )}
 

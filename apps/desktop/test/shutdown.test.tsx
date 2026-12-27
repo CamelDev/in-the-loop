@@ -516,14 +516,12 @@ describe("M10 Shutdown ritual UI", () => {
       },
     ]);
 
-    // Step 2: Day log — no breadcrumbs warning on first click
+    // Step 2: Day log — advances directly to Step 3 without requiring breadcrumbs
     await screen.findByRole("button", { name: "Next: Shut down" });
     fireEvent.click(screen.getByRole("button", { name: "Next: Shut down" }));
-    await screen.findByText("No breadcrumbs yet. Next day starts cold.");
-
-    // Continue anyway advances to Step 3 (Shut down)
-    fireEvent.click(screen.getByRole("button", { name: "Continue anyway" }));
     await waitFor(() => expect(saveStep.mock.calls.length).toBe(2));
+    expect(screen.queryByText("No breadcrumbs yet. Next day starts cold.")).toBeNull();
+    expect(screen.queryByRole("button", { name: "Continue anyway" })).toBeNull();
     expect(saveStep.mock.calls[1]).toEqual([
       3,
       {
