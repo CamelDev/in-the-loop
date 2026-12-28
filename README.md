@@ -230,7 +230,7 @@ When you run the Windows installer (`InTheLoop Setup <version>.exe`), Windows Sm
 
 InTheLoop dispatches privacy-safe OS notifications from the main process for schedule block starts, focus/break timer completion, and the shutdown ritual (never including task titles, notes, or people's names). Notifications are sent silently so the renderer can play the optional bundled chime once without doubling sound.
 
-- **Windows:** InTheLoop sets the application user model ID to `com.intheloop.desktop` at startup. Windows requires a registered app ID and a Start-menu shortcut (installed by the NSIS installer) to show native toasts reliably; unpackaged `dev` runs may fall back cleanly.
+- **Windows:** InTheLoop sets the application user model ID to `com.intheloop.desktop` at startup (unpackaged dev runs use `com.intheloop.desktop.dev`). Windows requires a registered app ID and a Start-menu shortcut (installed by the NSIS installer) to show native toasts reliably; unpackaged `dev` runs may fall back cleanly.
 - **macOS:** Grant notification permissions for InTheLoop in **System Settings → Notifications** if prompted.
 - **Linux:** Native notifications require a running notification daemon (`libnotify` / `org.freedesktop.Notifications`).
 - **Fallback:** Whenever desktop notifications are unsupported or blocked on any OS, InTheLoop displays the same notice in the Time Guardian bar for 10 seconds without throwing.

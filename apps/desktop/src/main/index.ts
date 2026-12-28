@@ -66,7 +66,8 @@ const rendererHtmlPath = join(currentDir, "../renderer/index.html");
 const rendererHtmlUrl = pathToFileURL(rendererHtmlPath).toString();
 const appIconPath = join(currentDir, "../../resources/icon.png");
 
-const APP_USER_MODEL_ID = "com.intheloop.desktop";
+// Dev runs use their own ID so their electron.exe shortcut can't lend its icon to the installed app.
+const APP_USER_MODEL_ID = app.isPackaged ? "com.intheloop.desktop" : "com.intheloop.desktop.dev";
 const APP_DISPLAY_NAME = "InTheLoop";
 
 function resolveAppIconPath(basePath: string): string | undefined {
